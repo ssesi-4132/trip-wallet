@@ -57,7 +57,7 @@ header h1{font-size:22px;font-weight:750;margin:0;flex:1;line-height:1.2;letter-
 
 /* 보기 전환 */
 nav{position:sticky;top:0;z-index:5;padding:14px 16px 10px;background:linear-gradient(var(--bg) 78%,transparent)}
-nav .seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--sunk);padding:4px;border-radius:14px;max-width:688px;margin:0 auto}
+nav .seg2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--sunk);padding:4px;border-radius:14px;max-width:688px;margin:0 auto}
 nav button{border:0;background:none;border-radius:11px;padding:10px 4px;font-size:15px;font-weight:650;color:var(--mute);cursor:pointer;min-height:44px}
 nav button[aria-selected=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04)}
 section{padding:4px 0 12px}
@@ -219,14 +219,14 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 .plan .leg b{color:var(--ink)}.plan .leg div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .plan .go{background:light-dark(rgba(42,91,215,.1),rgba(126,164,255,.16));color:var(--blue);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:650;text-decoration:none}
 .plan button.go{border:0;cursor:pointer;min-height:34px;margin-top:4px;color:var(--warn);background:light-dark(#fff1dc,#2e2413)}
-.cafeTop{width:100%;border:0;background:var(--surf);color:var(--ink);border-radius:var(--r);padding:15px 16px;font-size:16px;font-weight:700;cursor:pointer;text-align:left}
 #cMsg{white-space:pre-line}
 #cR{padding:0;min-height:40px;background:none;accent-color:var(--acc)}
 .cHead{display:flex;justify-content:space-between;align-items:baseline}.cHead output{font-size:18px;font-weight:800;color:var(--acc-ink)}
-.cafe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line);word-break:keep-all;overflow-wrap:anywhere}
+.cafe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:15px 16px;margin-bottom:8px;border-radius:var(--r);background:var(--surf);word-break:keep-all;overflow-wrap:anywhere}
 .cafe b{font-size:16px}.cafe .d{font-weight:750;font-variant-numeric:tabular-nums}.cafe small{grid-column:1/-1;font-size:13px;color:var(--mute)}
-.cafe div{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
-.cafe a,.cMore a{background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650;text-decoration:none;display:inline-block}
+.cafe div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cafe .star{color:var(--warn);font-weight:700}
+.cafe button{border:0;background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650;cursor:pointer}.ro .cafe button{display:none}
+.cafe a{background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650;text-decoration:none;display:inline-block}
 .plan .edit{border:0;background:var(--sunk);color:var(--ink);border-radius:10px;font-size:13px;font-weight:650;padding:6px 11px;min-height:34px;cursor:pointer;align-self:start}
 .ro .plan .edit{display:none}
 .lockBtn{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:650;white-space:nowrap;cursor:pointer;min-height:38px}
@@ -253,6 +253,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 <nav><div class="seg2" role="tablist">
   <button role="tab" data-v="list" aria-selected="true">내역</button>
   <button role="tab" data-v="plan" aria-selected="false">일정</button>
+  <button role="tab" data-v="place" aria-selected="false">장소</button>
   <button role="tab" data-v="settle" aria-selected="false">정산</button>
   <button role="tab" data-v="setup" aria-selected="false">설정</button>
 </div></nav>
@@ -263,8 +264,17 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <div class="listHead"><div class="filters" id="filters"></div><button class="chip owner" id="selBtn" type="button">선택</button></div>
     <div id="list"></div>
   </section>
-  <section id="v-plan" hidden><button class="cafeTop" id="cafeTop" type="button">☕ 주변 카페 찾기</button><div id="planList"></div>
+  <section id="v-plan" hidden><div id="planList"></div>
     <p class="note">링크를 아는 사람은 모두 볼 수 있어요. 예약번호나 여권번호는 적지 마세요.</p></section>
+  <section id="v-place" hidden>
+    <div class="filters" id="lCats"></div>
+    <div class="two"><div><label for="lSort">정렬</label><select id="lSort"><option value="cat">종류별</option><option value="near">가까운순</option><option value="rate">별점순</option><option value="name">이름순</option></select></div>
+      <div><label for="cBase">어디 주변?</label><select id="cBase"></select></div></div>
+    <form id="cAlt" hidden><label for="cAltIn">기준 위치가 다르거나 못 찾으면, 다른 이름으로</label><div style="display:flex;gap:8px"><input id="cAltIn" placeholder="영어나 현지 이름" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;min-height:50px;padding:10px 18px">찾기</button></div></form>
+    <div id="cRad" hidden><div class="cHead"><label for="cR">반경</label><output id="cRv" for="cR"></output></div><input id="cR" type="range" min="0" max="1050" step="50" value="1050"></div>
+    <p class="note" id="cMsg" role="status"></p><div id="lList"></div>
+    <div class="btns owner"><button class="btn" id="bulkBtn" type="button">여러 곳 한 번에 넣기</button></div>
+    <p class="note">거리는 직선거리예요. '약'이 붙으면 주소의 동네까지만 찾은 대략 거리예요. 별점은 직접 적은 점수예요. 위치를 찾을 때 주소나 장소 이름이 공개 지도 서버로 전달돼요. 내 위치는 보내지 않아요.<br>지도 자료 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> 기여자</p></section>
   <section id="v-settle" hidden>
     <div id="oweBox"></div>
     <h2>개인별 정산서</h2>
@@ -405,14 +415,20 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <p class="hint">시간과 장소를 모두 적은 일정끼리 동선이 이어져요. 구글 지도에서 검색되는 이름으로 적어 주세요.</p>
   <label for="pMemo">메모</label><textarea id="pMemo" rows="2" placeholder="선택 · 쉼표나 줄바꿈으로 나누면 따로따로 보여요"></textarea>
   <div class="btns"><button type="button" class="btn d" id="pDel" hidden>삭제</button><button type="submit" class="btn p">저장</button></div></form></div>
-<div class="sheet" id="cSheet" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="panel">
-  <h3><span id="cTitle">☕ 주변 카페</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
-  <label for="cBase">어디 주변?</label><select id="cBase"></select>
-  <form id="cAlt" hidden><label for="cAltIn">위치가 다르거나 못 찾으면, 다른 이름으로</label><div style="display:flex;gap:8px"><input id="cAltIn" placeholder="영어나 현지 이름" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;min-height:50px;padding:10px 18px">찾기</button></div></form>
-  <div class="cHead"><label for="cR">반경</label><output id="cRv" for="cR"></output></div>
-  <input id="cR" type="range" min="0" max="1000" step="50" value="500">
-  <p class="note" id="cMsg" role="status"></p><div id="cList"></div><div class="cMore" id="cMore"></div>
-  <p class="hint">거리는 직선거리예요. 빠진 카페나 문 닫은 카페가 있을 수 있어요. 찾을 때 그 위치가 공개 지도 서버로 전달돼요.<br>지도 자료 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> 기여자</p></div></div>
+<div class="sheet" id="lSheet" role="dialog" aria-modal="true" aria-labelledby="lTitle"><form class="panel" id="lForm">
+  <h3><span id="lTitle">새 장소</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
+  <label for="lName">이름</label><input id="lName" required placeholder="예: 이치란 본점">
+  <div class="two"><div><label for="lCat">종류</label><select id="lCat"></select></div><div><label for="lRate">별점 (선택)</label><input id="lRate" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="4.3"></div></div>
+  <label for="lAddr">주소</label><textarea id="lAddr" rows="2" placeholder="구글 지도 주소를 그대로 붙여 넣으세요"></textarea>
+  <label for="lPin">정확한 좌표 (선택)</label><input id="lPin" autocomplete="off" placeholder="예: 35.6812, 139.7671">
+  <p class="hint">거리가 이상할 때만 적으세요. 구글 지도에서 그 자리를 꾹 누르면 나오는 숫자 두 개예요.</p>
+  <label for="lMemo">메모</label><textarea id="lMemo" rows="2" placeholder="선택 · 쉼표나 줄바꿈으로 나누면 따로따로 보여요"></textarea>
+  <div class="btns"><button type="button" class="btn d" id="lDel" hidden>삭제</button><button type="submit" class="btn p">저장</button></div></form></div>
+<div class="sheet" id="bSheet" role="dialog" aria-modal="true" aria-labelledby="bTitle"><form class="panel" id="bForm">
+  <h3><span id="bTitle">여러 곳 한 번에 넣기</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
+  <p class="note">한 줄에 한 곳씩, <b>이름 | 종류 | 주소 | 별점 | 메모</b> 순서로 적어요. 뒤쪽은 비워도 돼요. 엑셀이나 구글 시트에서 칸을 복사해 붙여도 돼요.</p>
+  <textarea id="bText" rows="8" aria-label="장소 목록" placeholder="이치란 본점 | 음식점 | 福岡県福岡市… | 4.2 | 24시간"></textarea>
+  <p class="hint" id="bHint"></p><div class="btns"><button type="submit" class="btn p">모두 저장</button></div></form></div>
 <div class="sheet" id="pwSheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><form class="panel" id="pwForm">
   <h3><span id="pwTitle">여행 비밀번호</span><button type="button" class="x" id="pwClose" aria-label="닫기">×</button></h3>
   <label for="pw">한 번만 넣으면 이 휴대폰은 계속 적을 수 있어요</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -462,11 +478,13 @@ function entries(){
 }
 
 // 일정은 meta 안에 plan-… 문서로 둔다 (기존 Firestore 규칙을 그대로 쓰려고)
-function plans(){
+function metas(){
   const m={...remotePlans};
   for(const p of pending){if(!p.c)continue;if(p.op==='set')m[p.id]={...p.data,_wait:1};else delete m[p.id]}
-  return Object.values(m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.at||0)-(b.at||0));
+  return Object.values(m);
 }
+const plans=()=>metas().filter(x=>x.id.startsWith('plan-')).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||'')||(a.at||0)-(b.at||0));
+const places=()=>metas().filter(x=>x.id.startsWith('place-'));
 const me=()=>trip.members?.includes(myName)?myName:'';
 
 function calc(E){
@@ -552,7 +570,7 @@ function render(){
   const L=E.filter(e=>filter==='all'||e.type===filter||(e.type==='exp'&&e.method===filter)||(filter==='own'&&((e.type==='exp'&&e.payer&&e.payer!==FUND)||(e.type==='ex'&&e.src&&e.src!==FUND))));
   shown=L.map(e=>e.id);
   if(sel){for(const id of sel)if(!E.some(e=>e.id===id))sel.delete(id)}
-  $('selbar').classList.toggle('on',!!sel);$('addBtn').hidden=!!sel;$('selBtn').textContent=sel?'선택 끝':'선택';$('addBtn').textContent=tab==='plan'?'+ 일정':'+ 기록';
+  $('selbar').classList.toggle('on',!!sel);$('addBtn').hidden=!!sel;$('selBtn').textContent=sel?'선택 끝':'선택';$('addBtn').textContent=tab==='plan'?'+ 일정':tab==='place'?'+ 장소':'+ 기록';
   if(sel){$('selCount').textContent=sel.size+'건 선택';$('selDel').disabled=!sel.size;$('selAll').textContent=shown.length&&shown.every(i=>sel.has(i))?'해제':'모두'}
   if(!L.length){$('list').innerHTML=`<div class="empty">${E.length?'이 조건의 기록이 없어요.':missing&&readOnly?'이 링크의 여행을 찾을 수 없어요. 링크를 다시 확인해 주세요.':readOnly?'아직 기록이 없어요. 총무가 적으면 여기에 바로 보여요.':'아직 기록이 없어요.<br>설정에서 일행 이름을 적고, <b>+ 기록</b>으로 회비 입금부터 남겨 보세요.'}</div>`}
   else{
@@ -565,7 +583,7 @@ function render(){
     $('list').innerHTML=h;
   }
 
-  renderBudget(E,C);renderPlans();
+  renderBudget(E,C);renderPlans();renderPlaces();
   $('quick').innerHTML=sel?'':QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
   $('meChips').innerHTML=(trip.members||[]).map(n=>`<button class="chip" type="button" data-me="${esc(n)}" aria-pressed="${n===me()}">${esc(n)}</button>`).join('')||'<p class="note">먼저 위에서 함께 가는 사람을 저장해 주세요.</p>';
   $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무 개인 돈으로 낸 것 − 총무 몫 − 이미 돌려받은 돈</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
@@ -670,14 +688,14 @@ function renderPlans(){
       h+=`<div class="day"><span>${esc(isNaN(x)?day:(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')')}</span><span>${k>0&&(!trip.end||day<=trip.end)?k+'일차':''}${dayRoutes(L.filter(x=>x.date===day)).map((u,j,A)=>ext(u,'🗺️ 동선'+(A.length>1?' '+(j+1):' 보기'))).join('')}</span></div>`}
     const pl=placeOf(p),to=p.time&&pl.name&&L.slice(i+1).find(x=>x.date===p.date&&x.time&&placeOf(x).name),tn=to&&placeOf(to).name;
     h+=`<div class="plan${p===next?' next':past(p)?' past':''}"><time>${esc(p.time||'종일')}</time><span class="t">${PK[p.kind]||'📌'} ${esc(p.title)}${p===next?'<em>다음 일정</em>':''}${p._wait?' <span class="tag wait">전송 대기</span>':''}</span><button class="edit" type="button" data-plan="${esc(p.id)}">고치기</button>
-      ${pl.url?`<span class="p">${ext(pl.url,'📍 '+(pl.name?esc(pl.name)+' 지도':'지도 열기'))}${p===next&&pl.name?' &nbsp;'+ext(dirUrl('',pl.name,'transit'),'🧭 지금 위치에서 가기'):''}<br><button class="go" type="button" data-cafe="${esc(p.place)}">☕ 주변 카페</button></span>`:''}${memoBox(p.memo)}
+      ${pl.url?`<span class="p">${ext(pl.url,'📍 '+(pl.name?esc(pl.name)+' 지도':'지도 열기'))}${p===next&&pl.name?' &nbsp;'+ext(dirUrl('',pl.name,'transit'),'🧭 지금 위치에서 가기'):''}<br><button class="go" type="button" data-cafe="${esc(p.place)}">🔎 주변에 저장한 곳</button></span>`:''}${memoBox(p.memo)}
       ${tn&&tn!==pl.name?`<div class="leg">↓ 다음 장소 <b>${esc(tn)}</b> · ${gapTxt(mins(to.time)-mins(p.time))} 뒤<div>${ext(dirUrl(pl.name,tn,'transit'),'🚃 대중교통','go')}${ext(dirUrl(pl.name,tn,'walking'),'🚶 걷기','go')}</div></div>`:''}</div>`}
   $('planList').innerHTML=h;
 }
-function openPlan(p){
-  if(readOnly)return askPw(()=>openPlan(p));
-  if(needMe(()=>openPlan(p)))return;
-  planEd=p||null;p=p||{};$('pTitle').textContent=planEd?'일정 고치기':'새 일정';$('pDel').hidden=!planEd;$('pDel').dataset.sure='';$('pDel').textContent='삭제';
+function openPlan(p,preset){
+  if(readOnly)return askPw(()=>openPlan(p,preset));
+  if(needMe(()=>openPlan(p,preset)))return;
+  planEd=p||null;p=p||preset||{};$('pTitle').textContent=planEd?'일정 고치기':'새 일정';$('pDel').hidden=!planEd;$('pDel').dataset.sure='';$('pDel').textContent='삭제';
   opts('pKind',Object.keys(PK),p.kind||'관광',k=>PK[k]+' '+k);
   $('pDate').value=p.date||(trip.start&&today()<trip.start?trip.start:today());$('pTime').value=p.time||'';$('pName').value=p.title||'';$('pPlace').value=p.place||'';$('pMemo').value=p.memo||'';
   $('pSheet').classList.add('on')}
@@ -688,93 +706,168 @@ $('pForm').addEventListener('submit',e=>{e.preventDefault();const title=$('pName
   $('pSheet').classList.remove('on');toast('일정을 저장했어요')});
 $('pDel').addEventListener('click',()=>{const b=$('pDel');if(!planEd)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';return}
   queue({op:'del',c:'meta',id:planEd.id});$('pSheet').classList.remove('on');toast('일정을 삭제했어요')});
-['meSheet','qSheet','pSheet','cSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
-addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','cSheet'].forEach(i=>$(i).classList.remove('on'))});
+['meSheet','qSheet','pSheet','lSheet','bSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
+addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','lSheet','bSheet'].forEach(i=>$(i).classList.remove('on'))});
 
-/* ---------- 주변 카페 ----------
-   장소 이름 → 좌표: Nominatim, 카페 목록: Overpass (둘 다 OpenStreetMap, 키 없음).
-   1km까지 한 번만 받아 두고 반경은 휴대폰에서 거른다. 내 위치는 저장하지 않는다. */
-const HERE='@here',CAFE_MAX=1000;let cafeRunPart=false;
-const CHAIN=[[/^(スターバックス|Starbucks)/i,'스타벅스'],[/^(ドトール|Doutor)/i,'도토루'],[/^(タリーズ|Tully)/i,'툴리스 커피'],[/^(コメダ|Komeda)/i,'코메다 커피'],[/^(サンマルク|St\.? ?Marc)/i,'산마르크 카페'],[/^(シアトルズベスト|Seattle's Best)/i,'시애틀즈 베스트'],[/^(カフェ・?ド・?クリエ)/,'카페 드 크리에'],[/^(エクセルシオール|Excelsior)/i,'엑셀시오르 카페'],[/^(上島珈琲)/,'우에시마 커피']];
-let cafe=null,cafeRun=0,geo=store.get(K('geo'),{});const cafeMem={};
+/* ---------- 저장한 장소 ----------
+   주소 → 좌표는 저장할 때 한 번만 찾아 장소에 함께 적어 둔다 (Nominatim/OpenStreetMap, 키 없음).
+   내 위치는 휴대폰 안에서 거리 계산에만 쓰고 저장하거나 보내지 않는다. */
+const PC={'음식점':'🍜','카페':'☕','즐길거리':'🎡','쇼핑':'🛍️','숙소':'🏨','기타':'📌'},HERE='@here',NOLIMIT=1050;
+let geo=store.get(K('geo'),{}),toGeo=store.get(K('togeo'),[]),lCat='',center=null,cRun=0,cSay='';
+const say=m=>Object.assign(new Error(m),{say:1});
 const meters=(a,b)=>{const R=Math.PI/180,x=(b.lon-a.lon)*R*Math.cos((a.lat+b.lat)/2*R),y=(b.lat-a.lat)*R;return Math.hypot(x,y)*6371000};
-const cafeErr=m=>Object.assign(new Error(m),{say:1});
-async function mapGet(url,o={},wait=15000){
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),wait);
-  // 공개 서버 규칙대로 어느 사이트인지만 알린다 (여행 링크의 # 뒤는 전달되지 않는다)
-  try{const r=await fetch(url,{...o,signal:c.signal,referrerPolicy:'origin'});if(!r.ok)throw cafeErr(r.status===429||r.status>=500?'지도 서버가 붐벼요. 잠시 뒤에 다시 해 주세요.':'지도 서버가 답하지 않았어요.');return await r.json()}
-  catch(e){throw e.say?e:cafeErr(navigator.onLine?'지도 서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.':'인터넷이 연결되면 찾을 수 있어요.')}
+const distTxt=m=>m>=1000?(m/1000).toFixed(1)+'km':Math.round(m/10)*10+'m';
+const hasPos=p=>typeof p.lat==='number'&&typeof p.lon==='number';
+function pinOf(s){
+  const m=String(s||'').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||String(s||'').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||String(s||'').trim().match(/^\(?(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})\)?$/);
+  return m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180?{lat:+m[1],lon:+m[2]}:null}
+let nomAt=0;
+async function nominatim(q){ // 공개 서버 규칙: 1초에 한 번까지, 어느 사이트인지 알리기 (여행 링크의 # 뒤는 전달되지 않는다)
+  const w=nomAt+1100-Date.now();nomAt=Math.max(Date.now(),nomAt+1100);if(w>0)await new Promise(r=>setTimeout(r,w));
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2',limit:1,'accept-language':'ko',q}),{signal:c.signal,referrerPolicy:'origin'});
+    if(!r.ok)throw say('지도 서버가 붐벼요. 잠시 뒤에 다시 해 주세요.');
+    const [x]=await r.json();return x?{lat:+x.lat,lon:+x.lon,label:x.display_name,approx:x.category==='highway'||!(x.place_rank>=28)}:null}
+  catch(e){throw e.say?e:say(navigator.onLine?'지도 서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.':'인터넷이 연결되면 찾을 수 있어요.')}
   finally{clearTimeout(t)}
 }
-const here=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(cafeErr('이 브라우저는 위치를 알려 주지 않아요.'));
+// 일본 주소는 번지까지 넣으면 못 찾는 일이 많아 동네(丁目) → 우편번호 순서로 줄인다
+function addrTries(s){
+  s=s.normalize('NFKC').replace(/[−‐–—ー](?=\d)/g,'-').replace(/\s+/g,' ').trim();
+  const T=[s],zip=(s.match(/\b\d{3}-\d{4}\b/)||[''])[0],b=s.replace(/^(일본|日本|Japan),? */i,'').replace(/〒? *\d{3}-\d{4} */,'').replace(/,? *(일본|日本|Japan)$/i,'').trim();
+  let m;
+  if((m=b.match(/^(.*?\d+)丁目/)))T.push(m[1].replace(/^.{2,3}[都道府県]/,'')+'丁目');
+  else if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(b)&&(m=b.match(/^(.*?[^\d\s-])(\d+)-\d+/)))T.push(m[1].replace(/^.{2,3}[都道府県]/,'')+m[2]+'丁目');
+  if((m=b.match(/^(\d+) Chome[-\d ]* ([^,]+), *(.+)$/i)))T.push(`${m[2]} ${m[1]} Chome, ${m[3].replace(/,\s*$/,'')}`);
+  else if((m=b.match(/^([^,]+), *([^,]+), *([^,]+), *(\d+) Chome/i)))T.push(`${m[3]} ${m[4]} Chome, ${m[2]}, ${m[1]}`);
+  if(zip)T.push(zip);
+  return [...new Set(T.filter(Boolean))];
+}
+async function geocodePlace(p){
+  const pin=pinOf(p.pin)||pinOf(p.addr);if(pin)return {...pin,approx:false};
+  let g=null;
+  for(const q of p.addr?addrTries(p.addr):[]){g=await nominatim(q);if(g)break}
+  if(g&&!g.approx)return g;
+  // 이름으로도 찾아, 주소 근처일 때만 믿는다 (다른 도시의 같은 이름 가게를 피하려고)
+  const n=await nominatim(p.name);
+  if(n&&g&&meters(n,g)<1500)return {...n,approx:n.approx};
+  return g||(n&&!p.addr?{...n,approx:true}:null);
+}
+let geoBusy=false;
+async function fixPlaces(){
+  if(geoBusy||readOnly||!db||!online||!toGeo.length)return;geoBusy=true;
+  try{while(toGeo.length&&!readOnly){
+    const id=toGeo[0],p=places().find(x=>x.id===id);
+    if(p&&!hasPos(p)){
+      const g=await geocodePlace(p),now=places().find(x=>x.id===id);
+      if(now&&(now.addr!==p.addr||now.pin!==p.pin||now.name!==p.name))continue;
+      if(now&&g){const {_wait,...d}=now;queue({op:'set',c:'meta',id,data:{...d,lat:g.lat,lon:g.lon,approx:g.approx}})}
+    }
+    toGeo=toGeo.filter(x=>x!==id);store.set(K('togeo'),toGeo);renderPlaces();
+  }}catch{}finally{geoBusy=false;renderPlaces()}
+}
+setInterval(fixPlaces,20000);
+const wantGeo=ids=>{toGeo=[...new Set([...toGeo,...ids])];store.set(K('togeo'),toGeo);fixPlaces()};
+
+const here=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(say('이 브라우저는 위치를 알려 주지 않아요.'));
   navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,label:'내 위치 (오차 약 '+Math.round(p.coords.accuracy)+'m)'}),
-    e=>no(cafeErr(e.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요.':'지금 위치를 찾지 못했어요. 창가나 밖에서 다시 해 주세요.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
-// Nominatim은 1초에 한 번까지만 묻는다
-let nomAt=0;
-async function nominatim(q){
-  const w=nomAt+1100-Date.now();nomAt=Math.max(Date.now(),nomAt+1100);if(w>0)await new Promise(r=>setTimeout(r,w));
-  return mapGet('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2','accept-language':'ko',...q}))}
-async function geocode(name){
-  // '하카타역'은 못 찾아도 '하카타 역'은 찾는다
+    e=>no(say(e.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요.':'지금 위치를 찾지 못했어요. 창가나 밖에서 다시 해 주세요.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
+async function geocodeName(name){ // '하카타역'은 못 찾아도 '하카타 역'은 찾는다
   const alt=/\S역$/.test(name)?name.replace(/역$/,' 역'):/\s역$/.test(name)?name.replace(/\s+역$/,'역'):'';
-  for(const q of [name,alt])if(q){const [x]=await nominatim({limit:1,q});if(x)return {lat:+x.lat,lon:+x.lon,label:x.display_name}}
-  return null}
+  return await nominatim(name)||(alt?await nominatim(alt):null)}
 const saveGeo=(n,g)=>{geo[n]=g;store.set(K('geo'),geo)};
 async function locate(place){
-  const {name,url}=placeOf({place}),m=url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-  if(m)return {lat:+m[1],lon:+m[2],label:name||'지도 링크 위치'};
-  if(!name)throw cafeErr('짧은 지도 링크만으로는 위치를 알 수 없어요. 일정의 장소 칸에 이름도 적어 주세요.');
+  const {name,url}=placeOf({place}),pin=pinOf(url);if(pin)return {...pin,label:name||'지도 링크 위치'};
+  if(!name)throw say('짧은 지도 링크만으로는 위치를 알 수 없어요. 일정의 장소 칸에 이름도 적어 주세요.');
+  const s=places().find(x=>x.name===name&&hasPos(x));if(s)return {lat:s.lat,lon:s.lon,label:s.name+(s.approx?' (대략 위치)':'')};
   if(geo[name])return geo[name];
-  const g=await geocode(name);
-  if(!g)throw cafeErr('공개 지도에서 이 이름을 못 찾았어요. 위 칸에 영어나 현지 이름을 넣어 보세요. 한 번 찾으면 이 휴대폰이 기억해요.');
+  const g=await geocodeName(name);if(!g)throw say('공개 지도에서 이 이름을 못 찾았어요. 위 칸에 영어나 현지 이름을 넣어 보세요. 한 번 찾으면 이 휴대폰이 기억해요.');
   saveGeo(name,g);return g;
 }
-async function cafesAt(c){
-  const at=c.lat.toFixed(4)+','+c.lon.toFixed(4);
-  if(!cafeMem[at]){
-    let L,part=false;
-    try{
-      const d=await mapGet('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:`[out:json][timeout:8];(nwr(around:${CAFE_MAX+20},${at})[amenity=cafe];nwr(around:${CAFE_MAX+20},${at})[shop=coffee];);out center 300;`})},9000);
-      if(d.remark&&!d.elements?.length)throw cafeErr('');
-      L=(d.elements||[]).map(e=>({lat:+(e.lat??e.center?.lat),lon:+(e.lon??e.center?.lon),t:e.tags||{}}));
-    }catch{ // 첫 서버가 안 되면 예비로 한 번만 더. 최대 40곳이라 일부만 나올 수 있다
-      const y=CAFE_MAX/111195,x=y/Math.cos(c.lat*Math.PI/180);
-      const d=await nominatim({q:'cafe',limit:40,bounded:1,namedetails:1,viewbox:[c.lon-x,c.lat+y,c.lon+x,c.lat-y].map(v=>v.toFixed(4)).join(',')});
-      L=d.filter(e=>e.type==='cafe'||e.type==='coffee').map(e=>({lat:+e.lat,lon:+e.lon,t:e.namedetails||{}}));part=true}
-    L=L.filter(e=>isFinite(e.lat)&&isFinite(e.lon));L.part=part;cafeMem[at]=L}
-  cafeRunPart=cafeMem[at].part;
-  return cafeMem[at].map(e=>({...e,m:meters(c,e)})).sort((a,b)=>a.m-b.m);
+async function setCenter(){
+  const run=++cRun,base=$('cBase').value;center=null;cSay=base===HERE?'위치를 확인하는 중… 허용할지 물으면 허용을 눌러 주세요.':base?'위치를 찾는 중…':'';
+  {const n=placeOf({place:base}).name;$('cAlt').hidden=!n||base===HERE||places().some(x=>x.name===n&&hasPos(x))}$('cAltIn').value='';renderPlaces();if(!base)return;
+  try{const c=base===HERE?await here():await locate(base);if(run!==cRun)return;center={...c,base};cSay=''}
+  catch(e){if(run!==cRun)return;cSay=e.say?e.message:'찾지 못했어요. 다시 해 주세요.'}
+  renderPlaces();
 }
-function drawCafe(){
-  const R=+$('cR').value;$('cRv').textContent=R>=1000?'1km':R+'m';if(!cafe?.list)return;
-  const L=cafe.list.filter(x=>x.m<=R),o=cafe.c;
-  $('cMsg').textContent=`기준: ${o.label}\n`+(L.length?`카페 ${L.length}곳 · 가까운 순서${cafe.part?' (예비 지도라 일부만 나올 수 있어요)':''}`:R?'이 반경 안에는 등록된 카페가 없어요. 반경을 늘려 보세요.':'반경을 늘려 주세요.');
-  $('cList').innerHTML=L.map(x=>{const loc=x.t.name||'',n=x.t['name:ko']||CHAIN.find(([k])=>k.test(loc))?.[1]||loc||x.t['name:en']||'이름 모르는 카페',at=x.lat+','+x.lon,sub=[loc&&loc!==n&&loc,x.t['name:en']&&x.t['name:en']!==n&&x.t['name:en']!==loc&&x.t['name:en']].filter(Boolean).join(' · ');
-    return `<div class="cafe"><b>${esc(n)}</b><span class="d">${Math.round(x.m/10)*10}m</span>${sub?`<small>${esc(sub)}</small>`:''}<div>${ext(`https://www.google.com/maps/search/${enc(loc||'카페')}/@${at},18z`,'📍 지도')}${ext(dirUrl(cafe.base===HERE?'':o.lat+','+o.lon,at,'walking'),'🚶 길찾기')}</div></div>`}).join('');
+let baseOpts='';
+function renderPlaces(){
+  const all=places(),R=+$('cR').value,sort=$('lSort').value,base=$('cBase').value;
+  const seen=new Set(),PL=plans().filter(p=>p.place&&!seen.has(p.place)&&seen.add(p.place));
+  if(base&&base!==HERE&&!seen.has(base))PL.push({place:base,title:base,date:''});
+  const o=`<option value="">정하지 않음</option><option value="${HERE}">📍 지금 내 위치</option>`+PL.map(p=>`<option value="${esc(p.place)}">${esc((placeOf(p).name||p.title)+(p.date?' ('+md(p.date)+')':''))}</option>`).join('');
+  if(o!==baseOpts){baseOpts=o;$('cBase').innerHTML=o;$('cBase').value=base}
+  if(lCat&&!all.some(p=>p.cat===lCat))lCat='';
+  const cnt=k=>all.filter(p=>(p.cat||'기타')===k).length;
+  $('lCats').innerHTML=[['','전체',all.length],...Object.keys(PC).map(k=>[k,PC[k]+' '+k,cnt(k)]).filter(x=>x[2])].map(([k,t,n])=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${k===lCat}">${t} ${n}</button>`).join('');
+  $('cRad').hidden=!base;$('cRv').textContent=R>=NOLIMIT?'제한 없음':R>=1000?'1km':R+'m';
+  let L=all.filter(p=>!lCat||(p.cat||'기타')===lCat).map(p=>({...p,m:center&&hasPos(p)?meters(center,p):null}));
+  const lost=center?L.filter(p=>p.m===null).length:0;
+  if(center&&R<NOLIMIT)L=L.filter(p=>p.m!==null&&p.m<=R);
+  const near=(a,b)=>(a.m??1e12)-(b.m??1e12),nm=(a,b)=>a.name.localeCompare(b.name,'ko'),rt=(a,b)=>(b.rating||0)-(a.rating||0),ck=Object.keys(PC),ci=p=>ck.indexOf(PC[p.cat]?p.cat:'기타');
+  L.sort({cat:(a,b)=>ci(a)-ci(b)||near(a,b)||rt(a,b)||nm(a,b),near:(a,b)=>near(a,b)||nm(a,b),rate:(a,b)=>rt(a,b)||near(a,b)||nm(a,b),name:nm}[sort]);
+  const M=[];if(cSay)M.push(cSay);else if(center)M.push('기준: '+center.label,`저장한 곳 ${L.length}곳${R<NOLIMIT?' · 반경 '+$('cRv').textContent+' 안':''}`);
+  if(lost)M.push(`위치를 모르는 ${lost}곳은 ${R<NOLIMIT?'빠졌어요':'거리가 안 나와요'}. 고치기에서 주소나 좌표를 확인해 주세요.`);
+  const g=toGeo.filter(id=>all.some(p=>p.id===id&&!hasPos(p))).length;if(g)M.push(`주소로 위치를 찾는 중… ${g}곳 남았어요.`);
+  $('cMsg').textContent=M.join('\n');
+  if(!all.length){$('lList').innerHTML=`<div class="empty">아직 저장한 곳이 없어요.${readOnly?'':'<br><b>+ 장소</b>로 맛집이나 카페를 저장해 보세요.'}</div>`;return}
+  let h='',k='';
+  for(const p of L){
+    const c=PC[p.cat]?p.cat:'기타',q=pinOf(p.addr)?p.addr.trim():[p.name,p.addr].filter(Boolean).join(' '),pin=pinOf(p.pin),to=pin?pin.lat+','+pin.lon:q;
+    if(sort==='cat'&&c!==k){k=c;h+=`<div class="day"><span>${PC[c]} ${c}</span></div>`}
+    h+=`<article class="cafe"><b>${PC[c]} ${esc(p.name)}</b><span class="d">${p.m!==null?(p.approx?'약 ':'')+distTxt(p.m):''}</span>
+      <small>${p.rating?`<span class="star">★ ${(+p.rating).toFixed(1)}</span> · `:''}${esc(p.addr||'주소 없음')}${!hasPos(p)&&!toGeo.includes(p.id)?' · 위치 모름':''}${p._wait?' · 전송 대기':''}</small>${memoBox(p.memo)}
+      <div>${ext('https://www.google.com/maps/search/?api=1&query='+enc(q),'📍 지도')}${ext(dirUrl(center&&center.base!==HERE?center.lat+','+center.lon:'',to,'transit'),'🧭 길찾기')}<button type="button" data-toplan="${esc(p.id)}">일정에 넣기</button><button type="button" data-ledit="${esc(p.id)}">고치기</button></div></article>`}
+  $('lList').innerHTML=h||`<div class="empty">이 조건에 맞는 곳이 없어요.${R<NOLIMIT&&center?'<br>반경을 늘려 보세요.':''}</div>`;
 }
-async function findCafe(){
-  const run=++cafeRun,base=$('cBase').value;cafe={base};$('cList').innerHTML='';$('cMore').innerHTML='';$('cAlt').hidden=base===HERE||!placeOf({place:base}).name;$('cAltIn').value='';$('cMsg').textContent=base===HERE?'위치를 확인하는 중… 허용할지 물으면 허용을 눌러 주세요.':'찾는 중…';drawCafe();
-  let c;
-  try{
-    c=base===HERE?await here():await locate(base);if(run!==cafeRun)return;
-    $('cMsg').textContent='카페를 찾는 중…';const list=await cafesAt(c);if(run!==cafeRun)return;
-    cafe={base,c,list,part:cafeRunPart};drawCafe();
-  }catch(e){if(run!==cafeRun)return;$('cMsg').textContent=e.say?e.message:'찾지 못했어요. 다시 해 주세요.'}
-  const n=base===HERE?'':placeOf({place:base}).name;
-  $('cMore').innerHTML='<div class="btns">'+ext(c?`https://www.google.com/maps/search/${enc('카페')}/@${c.lat},${c.lon},16z`:'https://www.google.com/maps/search/?api=1&query='+enc((n?n+' 근처 ':'내 주변 ')+'카페'),'⭐ 구글 지도에서 별점·사진 보기')+'</div>';
-}
-function openCafe(base){
-  const seen=new Set(),L=plans().filter(p=>p.place&&!seen.has(p.place)&&seen.add(p.place));
-  $('cBase').innerHTML=`<option value="${HERE}">📍 지금 내 위치</option>`+L.map(p=>`<option value="${esc(p.place)}">${esc((placeOf(p).name||p.title)+' ('+md(p.date)+')')}</option>`).join('');
-  $('cBase').value=base;$('cSheet').classList.add('on');findCafe();
-}
-$('cafeTop').addEventListener('click',()=>openCafe(HERE));
-$('planList').addEventListener('click',e=>{const b=e.target.closest('[data-cafe]');if(b)openCafe(b.dataset.cafe)});
-$('cBase').addEventListener('change',findCafe);
-$('cAlt').addEventListener('submit',async e=>{e.preventDefault();const q=$('cAltIn').value.trim(),name=placeOf({place:$('cBase').value}).name,run=++cafeRun;if(!q||!name)return;
-  $('cList').innerHTML='';$('cMsg').textContent='찾는 중…';cafe=null;
-  try{const g=await geocode(q);if(run!==cafeRun)return;if(!g){$('cMsg').textContent=`'${q}'도 못 찾았어요. 근처 역 이름으로 해 보세요.`;return}saveGeo(name,g);findCafe()}
-  catch(x){if(run===cafeRun)$('cMsg').textContent=x.say?x.message:'찾지 못했어요. 다시 해 주세요.'}});$('cR').addEventListener('input',drawCafe);
+function nearBase(b){if(![...$('cBase').options].some(o=>o.value===b))$('cBase').add(new Option(b,b));$('cBase').value=b;setCenter()}
+$('lCats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){lCat=b.dataset.c;renderPlaces()}});
+$('lSort').addEventListener('change',()=>{if($('lSort').value==='near'&&!$('cBase').value)nearBase(HERE);else renderPlaces()});
+$('cBase').addEventListener('change',()=>{if($('cBase').value&&$('lSort').value==='cat')$('lSort').value='near';if(!$('cBase').value&&$('lSort').value==='near')$('lSort').value='cat';setCenter()});
+$('cR').addEventListener('input',renderPlaces);
+$('planList').addEventListener('click',e=>{const b=e.target.closest('[data-cafe]');if(!b)return;
+  document.querySelector('nav [data-v=place]').click();lCat='';$('lSort').value='near';$('cR').value=1000;nearBase(b.dataset.cafe)});
+$('cAlt').addEventListener('submit',async e=>{e.preventDefault();const q=$('cAltIn').value.trim(),name=placeOf({place:$('cBase').value}).name,run=++cRun;if(!q||!name)return;
+  center=null;cSay='위치를 찾는 중…';renderPlaces();
+  try{const g=await geocodeName(q);if(run!==cRun)return;if(g){saveGeo(name,g);return setCenter()}cSay=`'${q}'도 못 찾았어요. 근처 역 이름으로 해 보세요.`}
+  catch(x){if(run!==cRun)return;cSay=x.say?x.message:'찾지 못했어요. 다시 해 주세요.'}
+  renderPlaces()});
+
+let placeEd=null;
+function openPlace(p){
+  if(readOnly)return askPw(()=>openPlace(p));
+  if(needMe(()=>openPlace(p)))return;
+  placeEd=p||null;p=p||{};$('lTitle').textContent=placeEd?'장소 고치기':'새 장소';$('lDel').hidden=!placeEd;$('lDel').dataset.sure='';$('lDel').textContent='삭제';
+  opts('lCat',Object.keys(PC),p.cat||lCat||'음식점',k=>PC[k]+' '+k);
+  $('lName').value=p.name||'';$('lRate').value=p.rating||'';$('lAddr').value=p.addr||'';$('lPin').value=p.pin||'';$('lMemo').value=p.memo||'';$('lSheet').classList.add('on')}
+$('lList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=places().find(x=>x.id===(b.dataset.ledit||b.dataset.toplan));if(!p)return;
+  if(b.dataset.ledit)openPlace(p);else openPlan(null,{title:p.name,place:p.name,kind:{'음식점':'식사','카페':'식사','즐길거리':'관광','숙소':'숙소'}[p.cat]||'기타',memo:p.memo})});
+$('lForm').addEventListener('submit',e=>{e.preventDefault();const name=$('lName').value.trim(),pin=$('lPin').value.trim();if(!name)return toast('이름을 적어 주세요');
+  if(pin&&!pinOf(pin))return toast('좌표는 35.6812, 139.7671처럼 적어 주세요');
+  const id=placeEd?.id||'place-'+newId(),d={id,at:placeEd?.at||Date.now(),name,cat:$('lCat').value,addr:$('lAddr').value.trim().replace(/\s*\n\s*/g,' '),pin,rating:+$('lRate').value||0,memo:$('lMemo').value.trim(),by:placeEd?.by||me()};
+  const same=placeEd&&hasPos(placeEd)&&placeEd.addr===d.addr&&(placeEd.pin||'')===pin&&(placeEd.name===name||!placeEd.approx);
+  if(same)Object.assign(d,{lat:placeEd.lat,lon:placeEd.lon,approx:!!placeEd.approx});
+  queue({op:'set',c:'meta',id,data:d});if(!same)wantGeo([id]);$('lSheet').classList.remove('on');toast('장소를 저장했어요')});
+$('lDel').addEventListener('click',()=>{const b=$('lDel');if(!placeEd)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';return}
+  queue({op:'del',c:'meta',id:placeEd.id});$('lSheet').classList.remove('on');toast('장소를 삭제했어요')});
+
+/* 여러 곳 한 번에: 이름 | 종류 | 주소 | 별점 | 메모 (엑셀·시트에서 복사하면 탭으로 나뉜다) */
+const catOf=s=>[[/카페|커피|디저트|cafe/i,'카페'],[/음식|식당|맛집|술집|이자카야|restaurant/i,'음식점'],[/즐길|놀거리|관광|체험|명소|볼거리/,'즐길거리'],[/쇼핑|마트|시장/,'쇼핑'],[/숙소|호텔/,'숙소'],[/기타/,'기타']].find(([k])=>k.test(s))?.[1]||'';
+function parseBulk(t){
+  const have=new Set(places().map(p=>p.name+'|'+p.addr)),L=[];let dup=0;
+  t.split(/\r?\n/).forEach(l=>{const c=l.split(/\t|\s*\|\s*/).map(x=>x.trim().replace(/^"|"$/g,''));if(!c[0]||(c[0]==='이름'&&/종류|주소|카테고리/.test(c[1]||'')))return;
+    let [name,cat='',addr='',rate='',...m]=c;if(c.length===2&&!catOf(cat)){addr=cat;cat=''}
+    const n=parseFloat(String(rate).replace(/[^\d.]/g,'')),k=name+'|'+addr;if(have.has(k)){dup++;return}have.add(k);
+    L.push({name,cat:catOf(cat)||'기타',addr,rating:n>0&&n<=5?n:0,memo:m.filter(Boolean).join(', ')})});
+  return {L,dup}}
+const bHint=()=>{const {L,dup}=parseBulk($('bText').value),k={};L.forEach(p=>k[p.cat]=(k[p.cat]||0)+1);
+  $('bHint').textContent=L.length||dup?`${L.length}곳 알아봤어요: ${Object.entries(k).map(([a,b])=>a+' '+b).join(', ')}${dup?` · 이미 있는 ${dup}곳은 건너뛰어요`:''}`:''};
+function openBulk(){if(readOnly)return askPw(openBulk);if(needMe(openBulk))return;$('bText').value='';bHint();$('bSheet').classList.add('on')}
+$('bulkBtn').addEventListener('click',openBulk);$('bText').addEventListener('input',bHint);
+$('bForm').addEventListener('submit',e=>{e.preventDefault();const {L}=parseBulk($('bText').value);if(!L.length)return toast('넣을 장소가 없어요');
+  const ids=L.map((p,i)=>{const id='place-'+newId();queue({op:'set',c:'meta',id,data:{...p,id,pin:'',at:Date.now()+i,by:me()}});return id});
+  wantGeo(ids);$('bSheet').classList.remove('on');toast(L.length+'곳을 저장했어요')});
 
 /* ---------- 기록 시트 ---------- */
 const opts=(sel,list,val,label=v=>v)=>{$(sel).innerHTML=list.map(v=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(label(v))}</option>`).join('')};
@@ -855,7 +948,7 @@ $('splitAll').addEventListener('click',()=>{const all=$('splitAll').textContent=
 $('whoChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){person=b.dataset.p;render()}});
 ['mAmt','mPocket'].forEach(i=>$(i).addEventListener('input',mHint));$('mWho').addEventListener('change',mHint);
 $('xJpy').addEventListener('input',xRate);$('xKrw').addEventListener('input',xRate);
-$('addBtn').addEventListener('click',()=>tab==='plan'?openPlan():openSheet());
+$('addBtn').addEventListener('click',()=>tab==='plan'?openPlan():tab==='place'?openPlace():openSheet());
 $('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const id=r.dataset.id;
   if(sel){sel.has(id)?sel.delete(id):sel.add(id);resetDel();render();return}
   const x=entries().find(v=>v.id===id);if(x)openSheet(x)});
@@ -872,8 +965,8 @@ $('oweBox').addEventListener('click',e=>{if(e.target.id!=='payBack')return;const
   openSheet(null,{type:'mv',dir:'out',pocket:'acct',purpose:'총무 개인돈 돌려받기',who:B,amt:Math.round(C.per[B].bal)})});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(sel)endSel();
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  tab=b.dataset.v;['list','plan','settle','setup'].forEach(v=>$('v-'+v).hidden=v!==tab);
-  $('addBtn').style.display=tab==='list'||tab==='plan'?'':'none';render()});
+  tab=b.dataset.v;document.querySelector('.hero').hidden=tab==='plan'||tab==='place';['list','plan','place','settle','setup'].forEach(v=>$('v-'+v).hidden=v!==tab);
+  $('addBtn').style.display=['list','plan','place'].includes(tab)?'':'none';render()});
 
 $('setupForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
@@ -1013,16 +1106,16 @@ $('newTrip').addEventListener('click',newTrip);$('startNew').addEventListener('c
 addEventListener('hashchange',()=>location.reload());
 $('expBtn').addEventListener('click',()=>{
   const bare=({_wait,...e})=>e,list=entries().map(bare),a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({trip,entries:list,plans:plans().map(bare)},null,1)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({trip,entries:list,plans:metas().map(bare)},null,1)],{type:'application/json'}));
   a.download='총무지갑-백업-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 $('impBtn').addEventListener('click',()=>$('impFile').click());
 $('impFile').addEventListener('change',async()=>{
   const f=$('impFile').files[0];$('impFile').value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch{}
   if(!Array.isArray(d?.trip?.members)||!Array.isArray(d.entries)||!d.entries.every(e=>/^[\w-]+$/.test(e?.id)&&['exp','ex','mv','dep'].includes(e.type)))return toast('총무 지갑 백업 파일이 아니에요');
-  const pl=(Array.isArray(d.plans)?d.plans:[]).filter(p=>/^plan-[\w-]+$/.test(p?.id));
+  const pl=(Array.isArray(d.plans)?d.plans:[]).filter(p=>/^(plan|place)-[\w-]+$/.test(p?.id));
   if(!online)return toast('인터넷이 연결되면 다시 해 주세요');
-  if(!confirm(`기록 ${d.entries.length}건${pl.length?`과 일정 ${pl.length}개`:''}을 가져올까요? 여행 설정과 같은 기록은 백업 내용으로 바뀌어요.`))return;
+  if(!confirm(`기록 ${d.entries.length}건${pl.length?`과 일정·장소 ${pl.length}개`:''}을 가져올까요? 여행 설정과 같은 기록은 백업 내용으로 바뀌어요.`))return;
   try{await db.set('meta/trip',d.trip)}catch{return toast('가져오지 못했어요. 비밀번호를 다시 넣어 주세요')}
   d.entries.forEach(e=>queue({op:'set',id:e.id,data:e}));pl.forEach(p=>queue({op:'set',c:'meta',id:p.id,data:p}));toast(d.entries.length+'건을 가져왔어요');
 });
@@ -1048,12 +1141,12 @@ function connect(){
   $('start').hidden=!!tripId;
   if(!window.openWallet||!window.WALLET_CONFIG?.projectId){render();if(window.openWallet)toast('config.js에 Firebase 설정을 넣어 주세요');return}
   db=window.openWallet(window.WALLET_CONFIG,tripId||'none');
-  db.onWriter(ok=>{readOnly=!ok;if(readOnly&&sel)sel=null;render();flush()});
+  db.onWriter(ok=>{readOnly=!ok;if(readOnly&&sel)sel=null;render();flush();fixPlaces()});
   if(!tripId)return;
   const lost=()=>{online=false;render()};
   db.watchAll('meta',(list,cached)=>{if(cached)return;
     const d=list.find(x=>x.id==='trip');missing=!d;if(d){const {id,...t}=d;trip=t;store.set(K('trip'),t)}
-    remotePlans=Object.fromEntries(list.filter(x=>x.id.startsWith('plan-')).map(x=>[x.id,x]));store.set(K('plans'),remotePlans);render()},lost);
+    remotePlans=Object.fromEntries(list.filter(x=>/^(plan|place)-/.test(x.id)).map(x=>[x.id,x]));store.set(K('plans'),remotePlans);render()},lost);
   // 서버에서 온 목록만 믿는다. 오프라인일 때는 마지막 저장본과 전송 대기 기록을 보여 준다
   db.watchAll('entries',(list,cached)=>{online=!cached;if(!cached){remote=Object.fromEntries(list.map(e=>[e.id,e]));store.set(K('entries'),remote)}render();flush()},lost);
 }
