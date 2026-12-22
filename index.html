@@ -208,7 +208,11 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 @media(max-width:420px){.stats>div,.pv div{padding:0 9px}.wallet{padding:20px 18px 18px}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.budget{display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit;background:var(--surf);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.dayRow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.dayRow[inert]{opacity:.4}.dayRow:not(:has(>:not([hidden]))){display:none}
+.budget{display:block;flex:1 1 100%;text-align:left;border:0;font:inherit;color:inherit;background:var(--surf);border-radius:var(--r);padding:14px 16px}
+.budget.mini{flex:1 1 0;padding:8px 14px;border-radius:16px}.budget.mini .top{align-items:center;height:100%;font-size:13.5px;white-space:nowrap}.budget.mini b{font-size:18px}
+.fly{flex:1 1 0;border:0;background:var(--surf);color:var(--ink);border-radius:16px;padding:8px 10px;font-size:15px;font-weight:700;white-space:nowrap;min-height:48px;cursor:pointer}.budget[hidden],.fly[hidden]{display:none}
+#fRows{margin:0;background:var(--sunk);border-radius:16px;padding:4px 16px}#fRows div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}#fRows div:last-child{border:0}#fRows dt{color:var(--mute);font-size:15px;white-space:nowrap}#fRows dd{margin:0;font-weight:700;font-size:16px;text-align:right;word-break:keep-all;overflow-wrap:anywhere}
 .budget .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:600;color:var(--mute)}
 .budget b{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.budget b.neg{color:var(--neg)}
 .budget .stackbar i{background:var(--ok)}.budget .stackbar i.over{background:var(--acc)}
@@ -266,7 +270,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 </div></nav>
 <main class="wrap">
   <section id="v-list">
-    <button class="budget" id="budget" type="button" hidden></button>
+    <div class="dayRow" id="dayRow"><button class="budget" id="budget" type="button" hidden></button><button class="fly" id="flyBtn" type="button">✈️ 출발기 정보</button></div>
     <div class="quickBox owner" id="quickBox"><p id="quickT"><b>⚡ 빠른 기록</b><small>누르고 금액만 적으면 끝!</small></p><div class="quick" id="quick" role="group" aria-labelledby="quickT"></div></div>
     <div class="listHead"><div class="filters" id="filters"></div></div>
     <div id="list"></div>
@@ -434,6 +438,11 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <form id="sAlt" hidden><label for="sAltIn">이 이름으로 못 찾았어요. 영어나 현지 이름을 넣어 보세요</label><div style="display:flex;gap:8px"><input id="sAltIn" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;min-height:50px;padding:10px 18px">찾기</button></div></form>
   <div id="sPick" hidden><label>어떤 순서로 볼까요?</label><div class="filters" id="sSort"></div><label>얼마나 가까운 곳?</label><div class="filters" id="sRad"></div><label>종류</label><div class="filters" id="sCats"></div></div>
   <p class="note" id="sMsg" role="status"></p><div id="sList"></div></div></div>
+<div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fTitle2"><div class="panel">
+  <h3><span id="fTitle2">✈️ 출발기 정보</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
+  <div id="fView"><dl id="fRows"></dl><p class="note" id="fNone">아직 적은 정보가 없어요.</p><div class="btns owner"><button class="btn" id="fEdit" type="button">고치기</button></div></div>
+  <form id="fForm" hidden><label for="fText">한 줄에 하나씩, '이름: 내용'으로 적어요</label><textarea id="fText" rows="6" maxlength="600" placeholder="출발: 09:00&#10;번호: 항공사 AB 123&#10;비행시간: 2시간&#10;위탁수하물: 1인 20kg"></textarea>
+  <p class="hint">링크를 아는 사람은 모두 볼 수 있어요. 예약번호나 여권번호는 적지 마세요.</p><div class="btns"><button class="btn p" type="submit">저장</button></div></form></div></div>
 <div class="sheet" id="lSheet" role="dialog" aria-modal="true" aria-labelledby="lTitle"><form class="panel" id="lForm">
   <h3><span id="lTitle">새 장소</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
   <label for="lName">가게 이름 (간판 그대로)</label><input id="lName" required placeholder="예: 一蘭 本店">
@@ -639,9 +648,9 @@ function render(){
 /* ---------- 하루 예산 ---------- */
 function renderBudget(E,C){
   const B=+trip.budget||0,d=today(),el=$('budget'),before=trip.start&&d<trip.start,after=trip.end&&d>trip.end;
-  el.hidden=!B&&!before||after||!!sel;if(el.hidden)return;
+  el.hidden=!B&&!before||after;el.classList.toggle('mini',!!before);$('dayRow').inert=!!sel;$('flyBtn').hidden=!!trip.start&&d>trip.start;if(el.hidden)return;
   if(before){const n=Math.round((new Date(trip.start+'T00:00')-new Date(d+'T00:00'))/864e5);
-    el.innerHTML=`<span class="top"><span>여행까지</span><b class="num">D-${n}</b></span>${B?`<small>하루 예산 1인당 ${yen(B)} · 여행 첫날부터 세요</small>`:''}`;return}
+    el.innerHTML=`<span class="top"><span>여행까지</span><b class="num">D-${n}</b></span>`;return}
   const who=me(),used=C.exp.filter(e=>e.date===d&&e.cat!=='숙소').reduce((s,e)=>{
     const w=(e.split||[]).filter(n=>C.per[n]),L=w.length?w:C.M,k=C.krwOf(e);
     return s+(who?(L.includes(who)?k/L.length:0):k/C.M.length)},0)/C.cashRate,left=Math.round(B-used);
@@ -649,6 +658,16 @@ function renderBudget(E,C){
     <span class="stackbar"><i class="${left<0?'over':''}" style="width:${Math.min(100,used/B*100)}%"></i></span>
     <small>예산 ${yen(B)} 중 ${yen(used)} 씀 (숙소 빼고)${who?'':' · 한 사람 평균이에요. 눌러서 내 이름을 고르세요'}</small>`;
 }
+function showFly(edit){
+  const L=String(trip.flight||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  $('fRows').innerHTML=L.map(s=>{const m=s.match(/^([^:：]{1,20})[:：]\s*(.+)$/);return m?`<div><dt>${esc(m[1].trim())}</dt><dd>${esc(m[2])}</dd></div>`:`<div><dd>${esc(s)}</dd></div>`}).join('');
+  $('fRows').hidden=!L.length;$('fNone').hidden=!!L.length;$('fEdit').textContent=L.length?'고치기':'정보 적기';
+  $('fView').hidden=!!edit;$('fForm').hidden=!edit;if(edit)$('fText').value=trip.flight||'';$('fSheet').classList.add('on')}
+$('flyBtn').addEventListener('click',()=>showFly(false));
+$('fEdit').addEventListener('click',()=>showFly(true));
+$('fForm').addEventListener('submit',async e=>{e.preventDefault();if(!db||!online)return toast('인터넷이 연결되면 다시 저장해 주세요');
+  const t={...trip,flight:$('fText').value.trim()};
+  try{await db.set('meta/trip',t);trip=t;store.set(K('trip'),t);render();showFly(false);toast('출발기 정보를 저장했어요')}catch{toast('저장하지 못했어요. 비밀번호를 다시 넣어 주세요')}});
 $('budget').addEventListener('click',()=>{if(!me()&&trip.members?.length)askMe()});
 
 /* ---------- 이 휴대폰 주인 ---------- */
@@ -720,8 +739,8 @@ $('pForm').addEventListener('submit',e=>{e.preventDefault();const title=$('pName
   $('pSheet').classList.remove('on');toast('일정을 저장했어요')});
 $('pDel').addEventListener('click',()=>{const b=$('pDel');if(!planEd)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';return}
   queue({op:'del',c:'meta',id:planEd.id});$('pSheet').classList.remove('on');toast('일정을 삭제했어요')});
-['meSheet','qSheet','pSheet','sSheet','lSheet','bSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
-addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','sSheet','lSheet','bSheet'].forEach(i=>$(i).classList.remove('on'))});
+['meSheet','qSheet','pSheet','sSheet','fSheet','lSheet','bSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
+addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','sSheet','fSheet','lSheet','bSheet'].forEach(i=>$(i).classList.remove('on'))});
 
 /* ---------- 저장한 장소 ----------
    주소 → 좌표는 저장할 때 한 번만 찾아 장소에 함께 적어 둔다 (Nominatim/OpenStreetMap, 키 없음).
