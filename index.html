@@ -223,7 +223,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 #cR{padding:0;min-height:40px;background:none;accent-color:var(--acc)}
 .cHead{display:flex;justify-content:space-between;align-items:baseline}.cHead output{font-size:18px;font-weight:800;color:var(--acc-ink)}
 .cafe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:15px 16px;margin-bottom:8px;border-radius:var(--r);background:var(--surf);word-break:keep-all;overflow-wrap:anywhere}
-.cafe b{font-size:16px}.cafe .d{font-weight:750;font-variant-numeric:tabular-nums}.cafe small{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.cafe b{font-size:16px}.cafe .d{font-weight:750;font-variant-numeric:tabular-nums}.cafe small{grid-column:1/-1;font-size:13px;color:var(--mute);line-height:1.5}.cafe small.i{color:var(--ink)}.cafe .few{color:var(--warn)}
 .cafe div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cafe .star{color:var(--warn);font-weight:700}
 .cafe button{border:0;background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650;cursor:pointer}.ro .cafe button{display:none}
 .cafe a{background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650;text-decoration:none;display:inline-block}
@@ -268,7 +268,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <p class="note">링크를 아는 사람은 모두 볼 수 있어요. 예약번호나 여권번호는 적지 마세요.</p></section>
   <section id="v-place" hidden>
     <div class="filters" id="lCats"></div>
-    <div class="two"><div><label for="lSort">정렬</label><select id="lSort"><option value="cat">종류별</option><option value="near">가까운순</option><option value="rate">별점순</option><option value="name">이름순</option></select></div>
+    <div class="two"><div><label for="lSort">정렬</label><select id="lSort"><option value="cat">종류별</option><option value="near">가까운순</option><option value="rate">별점순</option><option value="rev">리뷰 많은순</option><option value="name">이름순</option></select></div>
       <div><label for="cBase">어디 주변?</label><select id="cBase"></select></div></div>
     <form id="cAlt" hidden><label for="cAltIn">기준 위치가 다르거나 못 찾으면, 다른 이름으로</label><div style="display:flex;gap:8px"><input id="cAltIn" placeholder="영어나 현지 이름" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;min-height:50px;padding:10px 18px">찾기</button></div></form>
     <div id="cRad" hidden><div class="cHead"><label for="cR">반경</label><output id="cRv" for="cR"></output></div><input id="cR" type="range" min="0" max="1050" step="50" value="1050"></div>
@@ -417,8 +417,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <div class="btns"><button type="button" class="btn d" id="pDel" hidden>삭제</button><button type="submit" class="btn p">저장</button></div></form></div>
 <div class="sheet" id="lSheet" role="dialog" aria-modal="true" aria-labelledby="lTitle"><form class="panel" id="lForm">
   <h3><span id="lTitle">새 장소</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
-  <label for="lName">이름</label><input id="lName" required placeholder="예: 이치란 본점">
+  <label for="lName">가게 이름 (간판 그대로)</label><input id="lName" required placeholder="예: 一蘭 本店">
+  <label for="lKo">한글 이름 (선택)</label><input id="lKo" placeholder="예: 이치란 본점">
   <div class="two"><div><label for="lCat">종류</label><select id="lCat"></select></div><div><label for="lRate">별점 (선택)</label><input id="lRate" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="4.3"></div></div>
+  <div class="two"><div><label for="lRev">리뷰 수 (선택)</label><input id="lRev" type="number" inputmode="numeric" min="0" step="1" placeholder="512"></div><div><label for="lHours">영업시간 (선택)</label><input id="lHours" placeholder="매일 11:00-20:00"></div></div>
   <label for="lAddr">주소</label><textarea id="lAddr" rows="2" placeholder="구글 지도 주소를 그대로 붙여 넣으세요"></textarea>
   <label for="lPin">정확한 좌표 (선택)</label><input id="lPin" autocomplete="off" placeholder="예: 35.6812, 139.7671">
   <p class="hint">거리가 이상할 때만 적으세요. 구글 지도에서 그 자리를 꾹 누르면 나오는 숫자 두 개예요.</p>
@@ -428,7 +430,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <h3><span id="bTitle">여러 곳 한 번에 넣기</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
   <p class="note">한 줄에 한 곳씩, <b>이름 | 종류 | 주소 | 별점 | 메모</b> 순서로 적어요. 뒤쪽은 비워도 돼요. 엑셀이나 구글 시트에서 칸을 복사해 붙여도 돼요.</p>
   <textarea id="bText" rows="8" aria-label="장소 목록" placeholder="이치란 본점 | 음식점 | 福岡県福岡市… | 4.2 | 24시간"></textarea>
-  <p class="hint" id="bHint"></p><div class="btns"><button type="submit" class="btn p">모두 저장</button></div></form></div>
+  <p class="hint" id="bHint"></p><input id="bFile" type="file" accept=".json,application/json" hidden><div class="btns"><button type="button" class="btn" id="bPick">파일로 넣기</button><button type="submit" class="btn p">모두 저장</button></div></form></div>
 <div class="sheet" id="pwSheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><form class="panel" id="pwForm">
   <h3><span id="pwTitle">여행 비밀번호</span><button type="button" class="x" id="pwClose" aria-label="닫기">×</button></h3>
   <label for="pw">한 번만 넣으면 이 휴대폰은 계속 적을 수 있어요</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -717,6 +719,7 @@ let geo=store.get(K('geo'),{}),toGeo=store.get(K('togeo'),[]),lCat='',center=nul
 const say=m=>Object.assign(new Error(m),{say:1});
 const meters=(a,b)=>{const R=Math.PI/180,x=(b.lon-a.lon)*R*Math.cos((a.lat+b.lat)/2*R),y=(b.lat-a.lat)*R;return Math.hypot(x,y)*6371000};
 const distTxt=m=>m>=1000?(m/1000).toFixed(1)+'km':Math.round(m/10)*10+'m';
+const mapUrl=u=>/^https:\/\/www\.google\.com\/maps\/\S+$/.test(u||'')?u:'';
 const hasPos=p=>typeof p.lat==='number'&&typeof p.lon==='number';
 function pinOf(s){
   const m=String(s||'').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||String(s||'').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||String(s||'').trim().match(/^\(?(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})\)?$/);
@@ -794,7 +797,7 @@ async function setCenter(){
 let baseOpts='';
 function renderPlaces(){
   const all=places(),R=+$('cR').value,sort=$('lSort').value,base=$('cBase').value;
-  const seen=new Set(),PL=plans().filter(p=>p.place&&!seen.has(p.place)&&seen.add(p.place));
+  const inn=all.find(p=>p.cat==='숙소'&&hasPos(p)),seen=new Set(),PL=[...all.filter(p=>p.cat==='숙소').map(p=>({place:p.name,title:p.name,date:''})),...plans()].filter(p=>p.place&&!seen.has(p.place)&&seen.add(p.place));
   if(base&&base!==HERE&&!seen.has(base))PL.push({place:base,title:base,date:''});
   const o=`<option value="">정하지 않음</option><option value="${HERE}">📍 지금 내 위치</option>`+PL.map(p=>`<option value="${esc(p.place)}">${esc((placeOf(p).name||p.title)+(p.date?' ('+md(p.date)+')':''))}</option>`).join('');
   if(o!==baseOpts){baseOpts=o;$('cBase').innerHTML=o;$('cBase').value=base}
@@ -805,8 +808,8 @@ function renderPlaces(){
   let L=all.filter(p=>!lCat||(p.cat||'기타')===lCat).map(p=>({...p,m:center&&hasPos(p)?meters(center,p):null}));
   const lost=center?L.filter(p=>p.m===null).length:0;
   if(center&&R<NOLIMIT)L=L.filter(p=>p.m!==null&&p.m<=R);
-  const near=(a,b)=>(a.m??1e12)-(b.m??1e12),nm=(a,b)=>a.name.localeCompare(b.name,'ko'),rt=(a,b)=>(b.rating||0)-(a.rating||0),ck=Object.keys(PC),ci=p=>ck.indexOf(PC[p.cat]?p.cat:'기타');
-  L.sort({cat:(a,b)=>ci(a)-ci(b)||near(a,b)||rt(a,b)||nm(a,b),near:(a,b)=>near(a,b)||nm(a,b),rate:(a,b)=>rt(a,b)||near(a,b)||nm(a,b),name:nm}[sort]);
+  const near=(a,b)=>(a.m??1e12)-(b.m??1e12),nm=(a,b)=>(a.ko||a.name).localeCompare(b.ko||b.name,'ko'),rv=(a,b)=>(b.reviews||0)-(a.reviews||0),rt=(a,b)=>(b.rating||0)-(a.rating||0),ck=Object.keys(PC),ci=p=>ck.indexOf(PC[p.cat]?p.cat:'기타');
+  L.sort({cat:(a,b)=>ci(a)-ci(b)||near(a,b)||rt(a,b)||rv(a,b)||nm(a,b),near:(a,b)=>near(a,b)||nm(a,b),rate:(a,b)=>rt(a,b)||rv(a,b)||near(a,b)||nm(a,b),rev:(a,b)=>rv(a,b)||rt(a,b)||nm(a,b),name:nm}[sort]);
   const M=[];if(cSay)M.push(cSay);else if(center)M.push('기준: '+center.label,`저장한 곳 ${L.length}곳${R<NOLIMIT?' · 반경 '+$('cRv').textContent+' 안':''}`);
   if(lost)M.push(`위치를 모르는 ${lost}곳은 ${R<NOLIMIT?'빠졌어요':'거리가 안 나와요'}. 고치기에서 주소나 좌표를 확인해 주세요.`);
   const g=toGeo.filter(id=>all.some(p=>p.id===id&&!hasPos(p))).length;if(g)M.push(`주소로 위치를 찾는 중… ${g}곳 남았어요.`);
@@ -814,11 +817,15 @@ function renderPlaces(){
   if(!all.length){$('lList').innerHTML=`<div class="empty">아직 저장한 곳이 없어요.${readOnly?'':'<br><b>+ 장소</b>로 맛집이나 카페를 저장해 보세요.'}</div>`;return}
   let h='',k='';
   for(const p of L){
-    const c=PC[p.cat]?p.cat:'기타',q=pinOf(p.addr)?p.addr.trim():[p.name,p.addr].filter(Boolean).join(' '),pin=pinOf(p.pin),to=pin?pin.lat+','+pin.lon:q;
+    const c=PC[p.cat]?p.cat:'기타',q=pinOf(p.addr)?p.addr.trim():[p.name,p.addr].filter(Boolean).join(' '),pin=pinOf(p.pin),url=mapUrl(p.url),pid=(url.match(/ChIJ[\w-]{20,}/)||[''])[0],to=pin?pin.lat+','+pin.lon:q,im=inn&&inn.id!==p.id&&hasPos(p)?meters(inn,p):null;
     if(sort==='cat'&&c!==k){k=c;h+=`<div class="day"><span>${PC[c]} ${c}</span></div>`}
-    h+=`<article class="cafe"><b>${PC[c]} ${esc(p.name)}</b><span class="d">${p.m!==null?(p.approx?'약 ':'')+distTxt(p.m):''}</span>
-      <small>${p.rating?`<span class="star">★ ${(+p.rating).toFixed(1)}</span> · `:''}${esc(p.addr||'주소 없음')}${!hasPos(p)&&!toGeo.includes(p.id)?' · 위치 모름':''}${p._wait?' · 전송 대기':''}</small>${memoBox(p.memo)}
-      <div>${ext('https://www.google.com/maps/search/?api=1&query='+enc(q),'📍 지도')}${ext(dirUrl(center&&center.base!==HERE?center.lat+','+center.lon:'',to,'transit'),'🧭 길찾기')}<button type="button" data-toplan="${esc(p.id)}">일정에 넣기</button><button type="button" data-ledit="${esc(p.id)}">고치기</button></div></article>`}
+    h+=`<article class="cafe"><b>${PC[c]} ${esc(p.ko||p.name)}</b><span class="d">${p.m!==null?(p.approx?'약 ':'')+distTxt(p.m):''}</span>
+      ${p.ko&&p.ko!==p.name?`<small>${esc(p.name)}</small>`:''}
+      ${p.rating||p.reviews||p.sub?`<small class="i">${[p.rating?`<span class="star">★ ${(+p.rating).toFixed(1)}</span>`:'',p.reviews?`리뷰 ${(+p.reviews).toLocaleString('ko-KR')}${p.reviews<10?' <span class="few">(적어요)</span>':''}`:'',esc(p.sub||'')].filter(Boolean).join(' · ')}</small>`:''}
+      ${im!==null?`<small class="i">🏨 숙소에서 ${p.approx?'약 ':''}${distTxt(im)} · 걸어서 약 ${Math.max(1,Math.round(im/63))}분</small>`:''}
+      ${p.hours?`<small class="i">🕒 ${esc(p.hours)}</small>`:''}
+      <small>${esc(p.addr||'주소 없음')}${!hasPos(p)&&!toGeo.includes(p.id)?' · 위치 모름':''}${p._wait?' · 전송 대기':''}</small>${memoBox(p.memo)}
+      <div>${ext(url||'https://www.google.com/maps/search/?api=1&query='+enc(q),'📍 지도')}${ext(dirUrl(center&&center.base!==HERE?center.lat+','+center.lon:'',to,'transit')+(pid&&!pin?'&destination_place_id='+pid:''),'🧭 길찾기')}<button type="button" data-toplan="${esc(p.id)}">일정에 넣기</button><button type="button" data-ledit="${esc(p.id)}">고치기</button></div></article>`}
   $('lList').innerHTML=h||`<div class="empty">이 조건에 맞는 곳이 없어요.${R<NOLIMIT&&center?'<br>반경을 늘려 보세요.':''}</div>`;
 }
 function nearBase(b){if(![...$('cBase').options].some(o=>o.value===b))$('cBase').add(new Option(b,b));$('cBase').value=b;setCenter()}
@@ -840,12 +847,13 @@ function openPlace(p){
   if(needMe(()=>openPlace(p)))return;
   placeEd=p||null;p=p||{};$('lTitle').textContent=placeEd?'장소 고치기':'새 장소';$('lDel').hidden=!placeEd;$('lDel').dataset.sure='';$('lDel').textContent='삭제';
   opts('lCat',Object.keys(PC),p.cat||lCat||'음식점',k=>PC[k]+' '+k);
-  $('lName').value=p.name||'';$('lRate').value=p.rating||'';$('lAddr').value=p.addr||'';$('lPin').value=p.pin||'';$('lMemo').value=p.memo||'';$('lSheet').classList.add('on')}
+  $('lName').value=p.name||'';$('lKo').value=p.ko||'';$('lRev').value=p.reviews||'';$('lHours').value=p.hours||'';$('lRate').value=p.rating||'';$('lAddr').value=p.addr||'';$('lPin').value=p.pin||'';$('lMemo').value=p.memo||'';$('lSheet').classList.add('on')}
 $('lList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=places().find(x=>x.id===(b.dataset.ledit||b.dataset.toplan));if(!p)return;
-  if(b.dataset.ledit)openPlace(p);else openPlan(null,{title:p.name,place:p.name,kind:{'음식점':'식사','카페':'식사','즐길거리':'관광','숙소':'숙소'}[p.cat]||'기타',memo:p.memo})});
+  if(b.dataset.ledit)openPlace(p);else openPlan(null,{title:p.ko||p.name,place:p.name,kind:{'음식점':'식사','카페':'식사','즐길거리':'관광','숙소':'숙소'}[p.cat]||'기타',memo:[p.hours&&p.hours.replace(/,/g,' /'),p.memo].filter(Boolean).join('\n')})});
 $('lForm').addEventListener('submit',e=>{e.preventDefault();const name=$('lName').value.trim(),pin=$('lPin').value.trim();if(!name)return toast('이름을 적어 주세요');
   if(pin&&!pinOf(pin))return toast('좌표는 35.6812, 139.7671처럼 적어 주세요');
-  const id=placeEd?.id||'place-'+newId(),d={id,at:placeEd?.at||Date.now(),name,cat:$('lCat').value,addr:$('lAddr').value.trim().replace(/\s*\n\s*/g,' '),pin,rating:+$('lRate').value||0,memo:$('lMemo').value.trim(),by:placeEd?.by||me()};
+  const id=placeEd?.id||'place-'+newId(),d={id,at:placeEd?.at||Date.now(),name,cat:$('lCat').value,addr:$('lAddr').value.trim().replace(/\s*\n\s*/g,' '),pin,rating:+$('lRate').value||0,reviews:Math.round(+$('lRev').value)||0,ko:$('lKo').value.trim(),hours:$('lHours').value.trim(),memo:$('lMemo').value.trim(),by:placeEd?.by||me()};
+  if(placeEd?.sub)d.sub=placeEd.sub;if(placeEd?.url&&placeEd.name===name&&placeEd.addr===d.addr)d.url=placeEd.url;
   const same=placeEd&&hasPos(placeEd)&&placeEd.addr===d.addr&&(placeEd.pin||'')===pin&&(placeEd.name===name||!placeEd.approx);
   if(same)Object.assign(d,{lat:placeEd.lat,lon:placeEd.lon,approx:!!placeEd.approx});
   queue({op:'set',c:'meta',id,data:d});if(!same)wantGeo([id]);$('lSheet').classList.remove('on');toast('장소를 저장했어요')});
@@ -864,6 +872,20 @@ function parseBulk(t){
 const bHint=()=>{const {L,dup}=parseBulk($('bText').value),k={};L.forEach(p=>k[p.cat]=(k[p.cat]||0)+1);
   $('bHint').textContent=L.length||dup?`${L.length}곳 알아봤어요: ${Object.entries(k).map(([a,b])=>a+' '+b).join(', ')}${dup?` · 이미 있는 ${dup}곳은 건너뛰어요`:''}`:''};
 function openBulk(){if(readOnly)return askPw(openBulk);if(needMe(openBulk))return;$('bText').value='';bHint();$('bSheet').classList.add('on')}
+function importPlaces(list){
+  const s=(v,n)=>String(v??'').slice(0,n).trim(),num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,old=places(),ids=[];
+  const L=list.filter(x=>x&&s(x.name,1)).slice(0,500).map(x=>{const d={name:s(x.name,200),cat:PC[x.cat]?x.cat:'기타',addr:s(x.addr,400),pin:'',memo:s(x.memo,1000),rating:num(x.rating,0,5)?x.rating:0,reviews:num(x.reviews,0,1e8)?x.reviews:0,ko:s(x.ko,200),hours:s(x.hours,300),sub:s(x.sub,60),url:mapUrl(s(x.url,2000))};
+    if(num(x.lat,-90,90)&&num(x.lon,-180,180))Object.assign(d,{lat:x.lat,lon:x.lon,approx:!!x.approx});return [d,/^place-[\w-]{1,60}$/.test(x.id)?x.id:'place-'+newId()]});
+  if(!L.length)return toast('파일에 장소가 없어요');
+  const hit=L.map(([d,id])=>old.find(p=>p.id===id)||old.find(p=>p.name===d.name)),n=hit.filter(Boolean).length;
+  if(!online)return toast('인터넷이 연결되면 다시 해 주세요');
+  if(!confirm(`장소 ${L.length}곳을 넣을까요?${n?` 이미 있는 ${n}곳은 새로 만들지 않고 파일 내용으로 바꿔요 (메모도 바뀌어요).`:''}`))return;
+  L.forEach(([d,id],i)=>{const o=hit[i],k=o?.id||id;queue({op:'set',c:'meta',id:k,data:{...d,id:k,at:o?.at||Date.now()+i,by:o?.by||me()}});if(!hasPos(d))ids.push(k)});
+  if(ids.length)wantGeo(ids);$('bSheet').classList.remove('on');toast(L.length+'곳을 넣었어요');
+}
+$('bPick').addEventListener('click',()=>$('bFile').click());
+$('bFile').addEventListener('change',async()=>{const f=$('bFile').files[0];$('bFile').value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}
+  if(!Array.isArray(d?.places))return toast('장소 파일이 아니에요');importPlaces(d.places)});
 $('bulkBtn').addEventListener('click',openBulk);$('bText').addEventListener('input',bHint);
 $('bForm').addEventListener('submit',e=>{e.preventDefault();const {L}=parseBulk($('bText').value);if(!L.length)return toast('넣을 장소가 없어요');
   const ids=L.map((p,i)=>{const id='place-'+newId();queue({op:'set',c:'meta',id,data:{...p,id,pin:'',at:Date.now()+i,by:me()}});return id});
@@ -1112,6 +1134,7 @@ $('impBtn').addEventListener('click',()=>$('impFile').click());
 $('impFile').addEventListener('change',async()=>{
   const f=$('impFile').files[0];$('impFile').value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch{}
+  if(!d?.trip&&Array.isArray(d?.places))return importPlaces(d.places);
   if(!Array.isArray(d?.trip?.members)||!Array.isArray(d.entries)||!d.entries.every(e=>/^[\w-]+$/.test(e?.id)&&['exp','ex','mv','dep'].includes(e.type)))return toast('총무 지갑 백업 파일이 아니에요');
   const pl=(Array.isArray(d.plans)?d.plans:[]).filter(p=>/^(plan|place)-[\w-]+$/.test(p?.id));
   if(!online)return toast('인터넷이 연결되면 다시 해 주세요');
