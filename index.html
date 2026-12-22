@@ -70,7 +70,8 @@ section{padding:4px 0 12px}
 .filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .chip{flex:none;border:0;background:var(--surf);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:38px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#selBtn{color:var(--acc-ink)}
+#list .row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#holdTip{text-align:center;margin-top:12px}.quickBox[inert]{opacity:.4}
 .day{font-size:13px;font-weight:650;color:var(--mute);margin:20px 4px 8px;display:flex;justify-content:space-between}
 .row{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:15px 16px;background:var(--surf);cursor:pointer;border:0;width:100%;text-align:left;color:inherit;font:inherit;border-bottom:1px solid var(--line);transition:background .15s}
 .row:hover{background:light-dark(#fafafb,#1a1b20)}
@@ -266,8 +267,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <section id="v-list">
     <button class="budget" id="budget" type="button" hidden></button>
     <div class="quickBox owner" id="quickBox"><p id="quickT"><b>⚡ 빠른 기록</b><small>누르고 금액만 적으면 끝!</small></p><div class="quick" id="quick" role="group" aria-labelledby="quickT"></div></div>
-    <div class="listHead"><div class="filters" id="filters"></div><button class="chip owner" id="selBtn" type="button">선택</button></div>
+    <div class="listHead"><div class="filters" id="filters"></div></div>
     <div id="list"></div>
+    <p class="note owner" id="holdTip" hidden>기록을 꾹 누르면 여러 개를 골라서 지울 수 있어요.</p>
   </section>
   <section id="v-plan" hidden>
     <button class="menu owner" id="quickPlan" type="button"><span><b>⚡ 빠른 일정 추가</b><small>지금 있는 곳 근처에서 골라 넣어요</small></span><span aria-hidden="true">›</span></button>
@@ -334,7 +336,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <p class="note box" style="padding:14px 16px;line-height:1.75"><b>여행 전부터 모아 둔 회비</b> — 위의 '모임통장에 이미 있던 돈'에 적어요.<br>
     <b>정기 회비를 더 넣었을 때</b> — 돈 옮기기 › 사람 → 공금 › 모임통장, 회비 (기존 회비로 계산).<br>
     <b>모자라서 회비를 더 걷었을 때</b> — 돈 옮기기 › 사람 → 공금 › 추가 회비 (추가 부담으로 따로 보여요).<br>
-    <b>잘못 적은 기록 여러 개 지우기</b> — 내역 탭 오른쪽 위 '선택' › 지울 기록들 누르기 › 삭제를 두 번.<br>
+    <b>잘못 적은 기록 여러 개 지우기</b> — 내역 탭에서 기록 하나를 꾹 누르기 › 지울 기록들 더 누르기 › 삭제를 두 번.<br>
     <b>총무가 내 카드·내 돈으로 결제했을 때</b> — 지출 › 누구 돈으로 › "총무 개인 돈". 총무가 받을 돈에 자동으로 쌓여요.<br>
     <b>모임통장에서 총무 계좌로 돌려받을 때</b> — 정산 탭의 "통장에서 돌려받기" 버튼, 또는 돈 옮기기 › 공금 → 사람 › 모임통장.<br>
     <b>회비가 모자라 총무 돈을 먼저 넣을 때</b> — 돈 옮기기 › 사람 → 공금 › 선입금. 나중에 돌려받으면 공금 → 사람으로 적어요.<br>
@@ -582,12 +584,12 @@ function render(){
   $('sync').textContent=n?`전송 대기 ${n}건`:online?'실시간 공유 중':'오프라인 · 저장본';
   $('sync').className='pill'+(online&&!n?'':' off');
 
-  const F=[['all','전체'],['exp','지출'],['ex','환전'],['mv','돈 옮기기'],['cash','현금'],['card','카드'],['own','개인돈']];
+  const F=[['all','전체'],['exp','지출'],['ex','환전'],['mv','돈 옮기기']];
   $('filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
-  const L=E.filter(e=>filter==='all'||e.type===filter||(e.type==='exp'&&e.method===filter)||(filter==='own'&&((e.type==='exp'&&e.payer&&e.payer!==FUND)||(e.type==='ex'&&e.src&&e.src!==FUND))));
+  const L=E.filter(e=>filter==='all'||e.type===filter);
   shown=L.map(e=>e.id);
   if(sel){for(const id of sel)if(!E.some(e=>e.id===id))sel.delete(id)}
-  $('selbar').classList.toggle('on',!!sel);$('addBtn').hidden=!!sel;$('selBtn').textContent=sel?'선택 끝':'선택';$('addBtn').textContent=tab==='plan'?'+ 일정':tab==='place'?'+ 장소':'+ 기록';
+  $('selbar').classList.toggle('on',!!sel);$('addBtn').hidden=!!sel;$('holdTip').hidden=!L.length;$('holdTip').style.visibility=sel?'hidden':'';$('addBtn').textContent=tab==='plan'?'+ 일정':tab==='place'?'+ 장소':'+ 기록';
   if(sel){$('selCount').textContent=sel.size+'건 선택';$('selDel').disabled=!sel.size;$('selAll').textContent=shown.length&&shown.every(i=>sel.has(i))?'해제':'모두'}
   if(!L.length){$('list').innerHTML=`<div class="empty">${E.length?'이 조건의 기록이 없어요.':missing&&readOnly?'이 링크의 여행을 찾을 수 없어요. 링크를 다시 확인해 주세요.':readOnly?'아직 기록이 없어요. 총무가 적으면 여기에 바로 보여요.':'아직 기록이 없어요.<br>설정에서 일행 이름을 적고, <b>+ 기록</b>으로 회비 입금부터 남겨 보세요.'}</div>`}
   else{
@@ -601,7 +603,7 @@ function render(){
   }
 
   renderBudget(E,C);renderPlans();renderPlaces();
-  $('quickBox').hidden=!!sel;$('quick').innerHTML=sel?'':QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
+  $('quickBox').inert=!!sel;$('quick').innerHTML=QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
   $('meChips').innerHTML=(trip.members||[]).map(n=>`<button class="chip" type="button" data-me="${esc(n)}" aria-pressed="${n===me()}">${esc(n)}</button>`).join('')||'<p class="note">먼저 위에서 함께 가는 사람을 저장해 주세요.</p>';
   $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무 개인 돈으로 낸 것 − 총무 몫 − 이미 돌려받은 돈</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
   $('settleBody').innerHTML=C.M.map(n=>{const p=C.per[n];return `<tr><td><b>${esc(n)}</b>${n===B?' <span class="tag">총무</span>':''}</td><td class="num">${won(p.base)}</td><td class="num">${won(p.extra)}</td><td class="num">${won(p.own)}</td><td class="num">${won(p.recv)}</td><td class="num">${won(p.share)}</td><td class="num ${p.bal>=0?'pos':'neg'}"><b>${p.bal>=0?'+':'−'}${won(Math.abs(p.bal)).slice(1)}</b></td></tr>`}).join('');
@@ -1024,13 +1026,22 @@ $('whoChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(
 $('xJpy').addEventListener('input',xRate);$('xKrw').addEventListener('input',xRate);
 $('addBtn').addEventListener('click',()=>tab==='plan'?openPlan():tab==='place'?openPlace():openSheet());
 $('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const id=r.dataset.id;
-  if(sel){sel.has(id)?sel.delete(id):sel.add(id);resetDel();render();return}
+  if(sel){sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)return endSel();resetDel();render();return}
   const x=entries().find(v=>v.id===id);if(x)openSheet(x)});
 const resetDel=()=>{$('selDel').dataset.sure='';$('selDel').textContent='삭제'};
 const endSel=()=>{sel=null;resetDel();render()};
-$('selBtn').addEventListener('click',()=>{if(readOnly)return;sel?endSel():(sel=new Set(),render())});
+// 기록을 꾹 누르면 고르기 시작. 손가락이 움직이면(스크롤) 취소하고, 손을 뗄 때 생기는 클릭은 한 번 무시한다
+let hold=null,held=false;
+const stopHold=()=>{clearTimeout(hold?.t);hold=null};
+function pick(id){stopHold();if(readOnly||sel||!entries().some(e=>e.id===id))return;held=true;sel=new Set([id]);resetDel();navigator.vibrate?.(30);render()}
+$('list').addEventListener('pointerdown',e=>{held=false;stopHold();const r=e.target.closest('.row');if(!r||e.button||!e.isPrimary||sel||readOnly)return;
+  const id=r.dataset.id;hold={x:e.clientX,y:e.clientY,t:setTimeout(()=>pick(id),450)}});
+addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)stopHold()});
+['pointerup','pointercancel','scroll'].forEach(n=>addEventListener(n,stopHold,{passive:true}));
+$('list').addEventListener('contextmenu',e=>{const r=e.target.closest('.row');if(!r||readOnly)return;e.preventDefault();if(!held)pick(r.dataset.id)});
+$('list').addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation()}},true);
 $('selCancel').addEventListener('click',endSel);
-$('selAll').addEventListener('click',()=>{const all=shown.every(i=>sel.has(i));shown.forEach(i=>all?sel.delete(i):sel.add(i));resetDel();render()});
+$('selAll').addEventListener('click',()=>{const all=shown.every(i=>sel.has(i));if(all&&sel.size===shown.length)return endSel();shown.forEach(i=>all?sel.delete(i):sel.add(i));resetDel();render()});
 $('selDel').addEventListener('click',()=>{const b=$('selDel');if(!sel?.size)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=sel.size+'건 정말 삭제';return}
   const n=sel.size;[...sel].forEach(id=>queue({op:'del',id}));endSel();toast(n+'건 삭제했어요')});
