@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>여행 총무 지갑</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="총무 지갑">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<script>
+// 아이폰은 홈 화면 앱의 저장 공간이 따로라서, 지금 보는 여행 링크째로 저장되게 manifest를 붙이지 않는다
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!IOS)document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
+</script>
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -264,6 +272,9 @@ input:focus,select:focus{outline:0;border-color:var(--acc);background:var(--surf
     <b>회비가 모자라 총무 돈을 먼저 넣을 때</b> — 돈 옮기기 › 사람 → 공금 › 선입금. 나중에 돌려받으면 공금 → 사람으로 적어요.<br>
     <b>총무 카드로 ATM 출금했을 때</b> — ATM·환전 › 누구 계좌에서 › 총무 이름.<br>
     <b>현금을 나눠주고 각자 쓰게 할 때</b> — 돈 옮기기 › 공금 → 사람 › 공금 현금 › 용돈, 받을 사람 여러 명 체크. 1인당 금액 하나로 한 번에 기록돼요. 남은 돈을 돌려받으면 사람 → 공금 › 남은 돈 반납.</p>
+    <div id="appBox"><h2>앱처럼 쓰기</h2>
+    <p class="note" id="appHow"></p>
+    <div class="btns"><button class="btn p" id="installBtn" type="button" hidden>홈 화면에 설치</button></div></div>
     <h2>공유와 오프라인</h2>
     <p class="note">링크를 아는 사람은 누구나 볼 수 있고, 적는 건 비밀번호를 넣은 휴대폰만 돼요. 계좌번호 같은 건 적지 마세요.</p>
     <div class="btns"><button class="btn p" id="shareBtn" type="button">여행 링크 복사</button><button class="btn owner" id="relock" type="button">이 휴대폰 잠그기</button></div>
@@ -331,7 +342,8 @@ input:focus,select:focus{outline:0;border-color:var(--acc);background:var(--surf
   <h3><span id="pwTitle">여행 비밀번호</span><button type="button" class="x" id="pwClose" aria-label="닫기">×</button></h3>
   <label for="pw">한 번만 넣으면 이 휴대폰은 계속 적을 수 있어요</label><input id="pw" type="password" autocomplete="current-password" required>
   <p class="hint" id="pwMsg" role="alert"></p><div class="btns"><button class="btn p" id="pwOk" type="submit">확인</button></div></form></div>
-<div class="start" id="start" hidden><h2>여행 총무 지갑</h2><p>친구가 보내 준 여행 링크로 들어오면 바로 보여요. 총무라면 새 여행을 만드세요.</p><button class="btn p" id="startNew" type="button">새 여행 만들기</button></div>
+<div class="start" id="start" hidden><h2>여행 총무 지갑</h2><p>친구가 보내 준 여행 링크로 들어오면 바로 보여요. 총무라면 새 여행을 만드세요.</p><button class="btn p" id="startNew" type="button">새 여행 만들기</button>
+  <form id="linkForm"><label for="linkIn">받은 여행 링크가 있으면 붙여 넣으세요</label><input id="linkIn" autocomplete="off" placeholder="https://…#…"><div class="btns"><button class="btn" type="submit">여행 열기</button></div></form></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -739,6 +751,23 @@ $('impFile').addEventListener('change',async()=>{
   try{await db.set('meta/trip',d.trip)}catch{return toast('가져오지 못했어요. 비밀번호를 다시 넣어 주세요')}
   d.entries.forEach(e=>queue({op:'set',id:e.id,data:e}));toast(d.entries.length+'건을 가져왔어요');
 });
+
+$('linkForm').addEventListener('submit',e=>{e.preventDefault();const s=$('linkIn').value.trim().split('#').pop();
+  if(!idOk(s))return toast('여행 링크가 아니에요. # 뒤까지 모두 복사했는지 확인해 주세요');location.hash=s});
+
+/* ---------- 앱으로 설치 ---------- */
+{
+  const inApp=/KAKAOTALK|Instagram|NAVER\(inapp|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+  $('appBox').hidden=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+  $('appHow').textContent=inApp?'지금은 카톡 같은 앱 안의 화면이에요. 메뉴에서 다른 브라우저로 연 다음 설치해 주세요.'
+    :IOS?'Safari 아래(또는 위)의 공유 버튼 › 홈 화면에 추가를 누르세요. 앱에서 적으려면 비밀번호를 한 번 더 넣어야 해요.'
+    :'브라우저 메뉴에서 홈 화면에 추가(또는 앱 설치)를 누르세요. 주소창 없이 앱처럼 열려요.';
+  let ask=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('installBtn').hidden=false});
+  addEventListener('appinstalled',()=>{$('installBtn').hidden=true;toast('홈 화면에 설치했어요')});
+  $('installBtn').addEventListener('click',async()=>{if(!ask)return;const a=ask;ask=null;$('installBtn').hidden=true;await a.prompt()});
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
 
 function connect(){
   $('start').hidden=!!tripId;
