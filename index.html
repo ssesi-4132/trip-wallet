@@ -27,7 +27,8 @@ if(!IOS)document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href=
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);letter-spacing:-.01em;overflow-x:clip;padding-bottom:120px;-webkit-font-smoothing:antialiased}
-button,input,select{font-family:var(--f);letter-spacing:inherit}
+textarea{resize:vertical;line-height:1.5;display:block}
+button,input,select,textarea{font-family:var(--f);letter-spacing:inherit}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 
@@ -80,6 +81,11 @@ section{padding:4px 0 12px}
 .row .a{text-align:right;font-weight:750;font-size:16px;font-variant-numeric:tabular-nums}
 .row .m{font-size:13px;color:var(--mute);line-height:1.45}
 .row .k{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.row .t,.row .m,.memo{word-break:keep-all;overflow-wrap:anywhere}
+.row .m>span.ln{display:block;margin-top:2px}
+.memo{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.memo span{background:light-dark(rgba(15,16,19,.06),rgba(255,255,255,.09));color:var(--ink);border-radius:9px;padding:4px 10px;font-size:14px;line-height:1.45}
+.row.pick .memo{grid-column:2/-1}.row.pick:has(.memo) .ck{grid-row:span 3}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;margin-right:8px;color:var(--ink)}
 .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mute)}
 .tag.card::before{background:var(--blue)}.tag.cash::before{background:var(--ok)}.tag.ex::before{background:var(--acc)}.tag.mv::before{background:var(--warn)}
@@ -160,8 +166,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .seg button{border:0;background:none;padding:10px 4px;border-radius:11px;font-size:15px;font-weight:650;color:var(--mute);cursor:pointer;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 6px}
-input,select{width:100%;font-size:16px;font-weight:500;padding:13px 14px;border:1.5px solid transparent;border-radius:14px;background:var(--sunk);color:var(--ink);min-height:50px;transition:border-color .15s,background .15s}
-input:focus,select:focus{outline:0;border-color:var(--acc);background:var(--surf)}
+input,select,textarea{width:100%;font-size:16px;font-weight:500;padding:13px 14px;border:1.5px solid transparent;border-radius:14px;background:var(--sunk);color:var(--ink);min-height:50px;transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);background:var(--surf)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 .checks label{margin:0;display:flex;align-items:center;gap:7px;border-radius:99px;padding:9px 15px;background:var(--surf);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;border:1.5px solid var(--line)}
@@ -333,7 +339,7 @@ input:focus,select:focus{outline:0;border-color:var(--acc);background:var(--surf
       <label for="mAmt" id="mAmtL">1인당 금액</label><input id="mAmt" type="number" inputmode="numeric" placeholder="10000">
       <p class="hint" id="mHint"></p>
     </div>
-    <label for="eMemo">메모</label><input id="eMemo" placeholder="선택">
+    <label for="eMemo">메모</label><textarea id="eMemo" rows="2" placeholder="선택 · 쉼표나 줄바꿈으로 나누면 따로따로 보여요"></textarea>
     <div class="btns"><button type="button" class="btn d" id="delBtn" hidden>삭제</button><button type="submit" class="btn p" id="saveBtn">저장</button></div>
   </form>
 </div>
@@ -414,6 +420,9 @@ function calc(E){
   return {ex,exp,mv,xj,xk,cashRate,krwOf,mvKrw,cash,acct,total,per,M,fundSpent,ins,outs,cats,meth};
 }
 
+// 메모는 적은 그대로 저장하고, 보여 줄 때만 쉼표·줄바꿈에서 나눈다 (1,000 같은 숫자 속 쉼표는 그대로)
+const memoBox=s=>{const L=String(s||'').replace(/\s*(?:>{2,}|-+>)\s*/g,' → ').split(/\n|[，、]|,(?!\d{3}(?!\d))/).map(x=>x.trim()).filter(Boolean);
+  return L.length?`<span class="memo">${L.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''};
 function row(e,C){
   let h=row0(e,C);
   const tone=e.type==='exp'?'spend':(e.type==='ex'&&(!e.src||e.src===FUND))||(e.type==='mv'&&e.dir!=='in'&&e.pocket!=='cash')?'bank':'';
@@ -423,23 +432,23 @@ function row(e,C){
 }
 function row0(e,C){
   const w=e._wait?'<span class="tag wait">전송 대기</span>':'';
-  const memo=e.memo?' · '+esc(e.memo):'';
+  const memo=memoBox(e.memo);
   if(e.type==='exp'){
     const who=(e.split||[]).filter(n=>C.per[n]),k=who.length||C.M.length;
-    const sp=' · '+(who.length&&who.length<C.M.length?who.join('·')+' 몫':k+'명 나눔')+(k>1?' (1인 '+won(C.krwOf(e)/k)+')':'');
+    const sp=(who.length&&who.length<C.M.length?who.join(', ')+' 몫':k+'명 나눔')+(k>1?' · 1인 '+won(C.krwOf(e)/k):'');
     const own=e.payer&&e.payer!==FUND?`<span class="tag me">${esc(e.payer)} 돈</span>`:'';
     return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.title||e.cat)}</span><span class="a num">${e.cur==='KRW'?won(e.amt):yen(e.amt)}</span>
-    <span class="m">${w}${own}<span class="tag ${e.method==='card'?'card':'cash'}">${e.method==='card'?'카드':'현금'}</span>${esc(e.cat||'')}${esc(sp)}${memo}</span><span class="k num">${e.cur==='KRW'?'':won(C.krwOf(e))}</span></button>`;
+    <span class="m">${w}${own}<span class="tag ${e.method==='card'?'card':'cash'}">${e.method==='card'?'카드':'현금'}</span>${esc(e.cat||'')}<span class="ln">${esc(sp)}</span></span><span class="k num">${e.cur==='KRW'?'':won(C.krwOf(e))}</span>${memo}</button>`;
   }
   if(e.type==='ex'){
     const own=e.src&&e.src!==FUND?`<span class="tag me">${esc(e.src)} 계좌</span>`:'';
     return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.where||'환전')}</span><span class="a num">+${yen(e.jpy)}</span>
-    <span class="m">${w}${own}<span class="tag ex">ATM·환전</span>100엔 = ₩${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}${memo}</span><span class="k num">${won(e.krw)}</span></button>`;
+    <span class="m">${w}${own}<span class="tag ex">ATM·환전</span>100엔 = ₩${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}</span><span class="k num">${won(e.krw)}</span>${memo}</button>`;
   }
   const pk=e.pocket==='cash'?'공금 현금':'모임통장',amt=e.pocket==='cash'?yen(e.amt):won(e.amt);
   const t=e.dir==='in'?`${esc(e.who)} → ${pk}`:`${pk} → ${esc(e.who)}`;
   return `<button class="row" data-id="${esc(e.id)}"><span class="t">${t}</span><span class="a num">${e.dir==='in'?'+':'−'}${amt}</span>
-  <span class="m">${w}<span class="tag mv">${esc(e.purpose||'돈 옮기기')}</span>${memo.slice(3)}</span><span class="k num">${e.pocket==='cash'?won(C.mvKrw(e)):''}</span></button>`;
+  <span class="m">${w}<span class="tag mv">${esc(e.purpose||'돈 옮기기')}</span></span><span class="k num">${e.pocket==='cash'?won(C.mvKrw(e)):''}</span>${memo}</button>`;
 }
 
 function render(){
