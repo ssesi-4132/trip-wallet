@@ -214,6 +214,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 .plan .t{font-weight:650}.plan .t em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc-ink);margin-left:6px}
 .plan .p{grid-column:2/-1;font-size:14px}.plan .p a{color:var(--blue);display:inline-block;padding:4px 0}
 .plan .memo{grid-column:2/-1;margin-top:4px}
+.day{align-items:center}.day a{color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:7px 12px;margin-left:6px;text-decoration:none;display:inline-block}
+.plan .leg{grid-column:2/-1;margin-top:10px;padding-top:9px;border-top:1.5px dashed var(--line);font-size:13px;color:var(--mute)}
+.plan .leg b{color:var(--ink)}.plan .leg div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.plan .go{background:light-dark(rgba(42,91,215,.1),rgba(126,164,255,.16));color:var(--blue);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:650;text-decoration:none}
 .plan .edit{border:0;background:var(--sunk);color:var(--ink);border-radius:10px;font-size:13px;font-weight:650;padding:6px 11px;min-height:34px;cursor:pointer;align-self:start}
 .ro .plan .edit{display:none}
 .lockBtn{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:650;white-space:nowrap;cursor:pointer;min-height:38px}
@@ -388,7 +392,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <div class="two"><div><label for="pDate">날짜</label><input id="pDate" type="date" required></div><div><label for="pTime">시간 (선택)</label><input id="pTime" type="time"></div></div>
   <label for="pKind">종류</label><select id="pKind"></select>
   <label for="pName">내용</label><input id="pName" placeholder="예: 호텔 체크인" required>
-  <label for="pPlace">장소 (적으면 지도 버튼이 생겨요)</label><input id="pPlace" placeholder="예: 도쿄역">
+  <label for="pPlace">장소</label><input id="pPlace" placeholder="예: 도쿄역">
+  <p class="hint">시간과 장소를 모두 적은 일정끼리 동선이 이어져요. 구글 지도에서 검색되는 이름으로 적어 주세요.</p>
   <label for="pMemo">메모</label><textarea id="pMemo" rows="2" placeholder="선택 · 쉼표나 줄바꿈으로 나누면 따로따로 보여요"></textarea>
   <div class="btns"><button type="button" class="btn d" id="pDel" hidden>삭제</button><button type="submit" class="btn p">저장</button></div></form></div>
 <div class="sheet" id="pwSheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle"><form class="panel" id="pwForm">
@@ -621,16 +626,35 @@ $('qForm').addEventListener('submit',e=>{e.preventDefault();const d=qData();
 /* ---------- 일정 ---------- */
 const PK={'항공':'✈️','숙소':'🏨','이동':'🚃','식사':'🍜','관광':'📸','기타':'📌'};
 let planEd=null;
+/* 구글 지도 링크: 키 없이 여는 공식 주소(api=1)만 쓴다 */
+const enc=encodeURIComponent,ext=(u,l,c='')=>`<a${c?` class="${c}"`:''} href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l}</a>`;
+// 장소 칸에 구글 지도 공유 링크를 붙여도 열리게 한다. 이름이 없는 링크는 길찾기에 쓸 수 없다
+function placeOf(p){
+  const s=String(p.place||''),u=(s.match(/https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|(?:www\.)?google\.[a-z.]+\/maps)(?:[\/?]\S*)?/)||[''])[0];
+  const name=(u?s.replace(u,''):s).trim();
+  return {name,url:u||(name?'https://www.google.com/maps/search/?api=1&query='+enc(name):'')};
+}
+const dirUrl=(o,d,mode,way=[])=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+enc(o):'')+'&destination='+enc(d)+(way.length?'&waypoints='+enc(way.join('|')):'')+'&travelmode='+mode;
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const gapTxt=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m>=60&&m%60?' ':'')+(m%60||!m?m%60+'분':'');
+// 시간과 장소가 모두 있는 일정만 시간 순서대로 잇는다. 휴대폰 브라우저는 경유지가 3곳까지라 5곳씩 끊는다
+function dayRoutes(L){
+  const S=[];L.forEach(p=>{const n=p.time&&placeOf(p).name;if(n&&n!==S[S.length-1])S.push(n)});
+  const R=[];for(let i=0;i<S.length-1;i+=4){const c=S.slice(i,i+5);R.push(dirUrl(c[0],c[c.length-1],'driving',c.slice(1,-1)))}
+  return R;
+}
 function renderPlans(){
   const L=plans(),d=today(),n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const past=p=>p.date<d||(p.date===d&&!!p.time&&p.time<t),next=L.find(p=>!past(p));
   if(!L.length){$('planList').innerHTML=`<div class="empty">아직 일정이 없어요.${readOnly?'':'<br><b>+ 일정</b>으로 비행기 시간이나 호텔을 적어 보세요.'}</div>`;return}
   let h='',day='';
-  for(const p of L){
+  for(const [i,p] of L.entries()){
     if(p.date!==day){day=p.date;const x=new Date(day+'T00:00'),k=trip.start?Math.round((x-new Date(trip.start+'T00:00'))/864e5)+1:0;
-      h+=`<div class="day"><span>${esc(isNaN(x)?day:(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')')}</span><span>${k>0&&(!trip.end||day<=trip.end)?k+'일차':''}</span></div>`}
+      h+=`<div class="day"><span>${esc(isNaN(x)?day:(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')')}</span><span>${k>0&&(!trip.end||day<=trip.end)?k+'일차':''}${dayRoutes(L.filter(x=>x.date===day)).map((u,j,A)=>ext(u,'🗺️ 동선'+(A.length>1?' '+(j+1):' 보기'))).join('')}</span></div>`}
+    const pl=placeOf(p),to=p.time&&pl.name&&L.slice(i+1).find(x=>x.date===p.date&&x.time&&placeOf(x).name),tn=to&&placeOf(to).name;
     h+=`<div class="plan${p===next?' next':past(p)?' past':''}"><time>${esc(p.time||'종일')}</time><span class="t">${PK[p.kind]||'📌'} ${esc(p.title)}${p===next?'<em>다음 일정</em>':''}${p._wait?' <span class="tag wait">전송 대기</span>':''}</span><button class="edit" type="button" data-plan="${esc(p.id)}">고치기</button>
-      ${p.place?`<span class="p"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.place)}" target="_blank" rel="noopener noreferrer">📍 ${esc(p.place)} 지도</a></span>`:''}${memoBox(p.memo)}</div>`}
+      ${pl.url?`<span class="p">${ext(pl.url,'📍 '+(pl.name?esc(pl.name)+' 지도':'지도 열기'))}${p===next&&pl.name?' &nbsp;'+ext(dirUrl('',pl.name,'transit'),'🧭 지금 위치에서 가기'):''}</span>`:''}${memoBox(p.memo)}
+      ${tn&&tn!==pl.name?`<div class="leg">↓ 다음 장소 <b>${esc(tn)}</b> · ${gapTxt(mins(to.time)-mins(p.time))} 뒤<div>${ext(dirUrl(pl.name,tn,'transit'),'🚃 대중교통','go')}${ext(dirUrl(pl.name,tn,'walking'),'🚶 걷기','go')}</div></div>`:''}</div>`}
   $('planList').innerHTML=h;
 }
 function openPlan(p){
