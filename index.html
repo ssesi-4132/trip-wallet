@@ -33,8 +33,10 @@ button,input,select,textarea{font-family:var(--f);letter-spacing:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 
 /* 상단: 여행 이름과 동기화 상태 */
-header{display:flex;align-items:center;gap:12px;padding:18px 0 14px}
-header h1{font-size:22px;font-weight:750;margin:0;flex:1;line-height:1.2;letter-spacing:-.03em}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:18px 0 14px}
+.tools{display:flex;align-items:center;gap:6px;margin-left:auto}
+.gear{border:0;background:var(--surf);color:var(--ink);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;min-height:40px}.gear[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+header h1{font-size:22px;font-weight:750;margin:0;flex:1 1 130px;line-height:1.2;letter-spacing:-.03em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;background:var(--surf);color:var(--mute);white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .pill.off{color:var(--warn)}.pill.off::before{background:var(--warn)}
@@ -57,9 +59,10 @@ header h1{font-size:22px;font-weight:750;margin:0;flex:1;line-height:1.2;letter-
 
 /* 보기 전환 */
 nav{position:sticky;top:0;z-index:5;padding:14px 16px 10px;background:linear-gradient(var(--bg) 78%,transparent)}
-nav .seg2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--sunk);padding:4px;border-radius:14px;max-width:688px;margin:0 auto}
-nav button{border:0;background:none;border-radius:11px;padding:10px 4px;font-size:15px;font-weight:650;color:var(--mute);cursor:pointer;min-height:44px}
-nav button[aria-selected=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04)}
+nav .seg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--surf);padding:6px;border-radius:20px;box-shadow:0 2px 12px rgba(0,0,0,.07);max-width:688px;margin:0 auto}
+nav button{border:0;background:none;border-radius:15px;padding:7px 4px 9px;font-size:16px;font-weight:750;color:var(--ink);cursor:pointer;min-height:62px}
+nav button span{display:block;font-size:21px;line-height:1.35}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 section{padding:4px 0 12px}
 
 /* 내역 목록: 날짜별로 묶은 리스트 */
@@ -92,6 +95,10 @@ section{padding:4px 0 12px}
 .tag.me{color:var(--acc-ink)}.tag.me::before{background:var(--acc)}
 .tag.wait{color:var(--warn)}.tag.wait::before{background:var(--warn);animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
+.menu{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border:0;text-align:start;background:var(--acc-soft);color:var(--ink);border-radius:var(--r);padding:15px 18px;margin-bottom:12px;cursor:pointer;font-size:20px}
+.menu b{display:block;font-size:17px}.menu small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.wraps{display:flex;flex-wrap:wrap;gap:6px}.wraps .chip,#sSheet .filters .chip{background:var(--sunk)}#sSheet .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}#sSheet .wraps .chip{white-space:normal;text-align:start;min-height:44px}#sSheet .chip small{font-weight:500;opacity:.75}
+#sSheet .cafe{background:var(--sunk)}#sSheet .cafe a{background:var(--surf)}#sSheet .cafe button{background:var(--acc);color:#fff}
 .empty{padding:48px 20px;text-align:center;color:var(--mute);background:var(--surf);border-radius:var(--r);margin-top:14px}
 
 /* 정산 */
@@ -214,8 +221,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 .plan .t{font-weight:650}.plan .t em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc-ink);margin-left:6px}
 .plan .p{grid-column:2/-1;font-size:14px}.plan .p a{color:var(--blue);display:inline-block;padding:4px 0}
 .plan .memo{grid-column:2/-1;margin-top:4px}
-.day{align-items:center}.day a{color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:7px 12px;margin-left:6px;text-decoration:none;display:inline-block}
-.plan .leg{grid-column:2/-1;margin-top:10px;padding-top:9px;border-top:1.5px dashed var(--line);font-size:13px;color:var(--mute)}
+.day{align-items:center}.plan .leg{grid-column:2/-1;margin-top:10px;padding-top:9px;border-top:1.5px dashed var(--line);font-size:13px;color:var(--mute)}
 .plan .leg b{color:var(--ink)}.plan .leg div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .plan .go{background:light-dark(rgba(42,91,215,.1),rgba(126,164,255,.16));color:var(--blue);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:650;text-decoration:none}
 #cMsg{white-space:pre-line}
@@ -234,7 +240,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="wrap"><header><h1 id="tripName">여행 총무 지갑</h1><button class="lockBtn" id="lockBtn" type="button" hidden>🔒 적기</button><span class="pill" id="sync">불러오는 중</span></header>
+<div class="wrap"><header><h1 id="tripName">여행 총무 지갑</h1><button class="lockBtn" id="lockBtn" type="button" hidden>🔒 적기</button><div class="tools"><span class="pill" id="sync">불러오는 중</span><button class="gear" type="button" data-v="setup" aria-pressed="false">⚙️ 설정</button></div></header>
 <div class="hero">
   <div class="wallet">
     <div><small>공금 현금</small><div class="big num" id="cash">¥0</div></div>
@@ -250,11 +256,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   </div>
 </div></div>
 <nav><div class="seg2" role="tablist">
-  <button role="tab" data-v="list" aria-selected="true">내역</button>
-  <button role="tab" data-v="plan" aria-selected="false">일정</button>
-  <button role="tab" data-v="place" aria-selected="false">장소</button>
-  <button role="tab" data-v="settle" aria-selected="false">정산</button>
-  <button role="tab" data-v="setup" aria-selected="false">설정</button>
+  <button role="tab" data-v="list" aria-selected="true"><span aria-hidden="true">📒</span>내역</button>
+  <button role="tab" data-v="plan" aria-selected="false"><span aria-hidden="true">🗓️</span>여행 일정</button>
+  <button role="tab" data-v="settle" aria-selected="false"><span aria-hidden="true">🧾</span>정산</button>
 </div></nav>
 <main class="wrap">
   <section id="v-list">
@@ -263,9 +267,12 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <div class="listHead"><div class="filters" id="filters"></div><button class="chip owner" id="selBtn" type="button">선택</button></div>
     <div id="list"></div>
   </section>
-  <section id="v-plan" hidden><div id="planList"></div>
+  <section id="v-plan" hidden>
+    <button class="menu owner" id="quickPlan" type="button"><span><b>⚡ 빠른 일정 추가</b><small>지금 있는 곳 근처에서 골라 넣어요</small></span><span aria-hidden="true">›</span></button>
+    <div id="planList"></div>
     <p class="note">링크를 아는 사람은 모두 볼 수 있어요. 예약번호나 여권번호는 적지 마세요.</p></section>
   <section id="v-place" hidden>
+    <button class="chip" id="placeBack" type="button" style="margin-bottom:10px">‹ 설정으로</button>
     <div class="filters" id="lCats"></div>
     <div class="two"><div><label for="lSort">정렬</label><select id="lSort"><option value="cat">종류별</option><option value="near">가까운순</option><option value="rate">별점순</option><option value="rev">리뷰 많은순</option><option value="name">이름순</option></select></div>
       <div><label for="cBase">어디 주변?</label><select id="cBase"></select></div></div>
@@ -300,6 +307,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <div class="box scroll" id="exList"></div>
   </section>
   <section id="v-setup" hidden>
+    <button class="menu" type="button" data-v="place"><span><b>📍 저장한 장소</b><small id="placeCnt"></small></span><span aria-hidden="true">›</span></button>
     <form id="setupForm">
       <label for="fTrip">여행 이름</label>
       <input id="fTrip" placeholder="예: 오사카 3박 4일">
@@ -411,9 +419,15 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <label for="pKind">종류</label><select id="pKind"></select>
   <label for="pName">내용</label><input id="pName" placeholder="예: 호텔 체크인" required>
   <label for="pPlace">장소</label><input id="pPlace" placeholder="예: 도쿄역">
-  <p class="hint">시간과 장소를 모두 적은 일정끼리 동선이 이어져요. 구글 지도에서 검색되는 이름으로 적어 주세요.</p>
+  <p class="hint">시간과 장소를 모두 적으면 다음 장소로 가는 길찾기가 나와요. 구글 지도에서 검색되는 이름으로 적어 주세요.</p>
   <label for="pMemo">메모</label><textarea id="pMemo" rows="2" placeholder="선택 · 쉼표나 줄바꿈으로 나누면 따로따로 보여요"></textarea>
   <div class="btns"><button type="button" class="btn d" id="pDel" hidden>삭제</button><button type="submit" class="btn p">저장</button></div></form></div>
+<div class="sheet" id="sSheet" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="panel">
+  <h3><span id="sTitle">빠른 일정 추가</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
+  <label>지금 어디예요?</label><div class="wraps" id="sBase"></div>
+  <form id="sAlt" hidden><label for="sAltIn">이 이름으로 못 찾았어요. 영어나 현지 이름을 넣어 보세요</label><div style="display:flex;gap:8px"><input id="sAltIn" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;min-height:50px;padding:10px 18px">찾기</button></div></form>
+  <div id="sPick" hidden><label>어떤 순서로 볼까요?</label><div class="filters" id="sSort"></div><label>얼마나 가까운 곳?</label><div class="filters" id="sRad"></div><label>종류</label><div class="filters" id="sCats"></div></div>
+  <p class="note" id="sMsg" role="status"></p><div id="sList"></div></div></div>
 <div class="sheet" id="lSheet" role="dialog" aria-modal="true" aria-labelledby="lTitle"><form class="panel" id="lForm">
   <h3><span id="lTitle">새 장소</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
   <label for="lName">가게 이름 (간판 그대로)</label><input id="lName" required placeholder="예: 一蘭 本店">
@@ -670,15 +684,9 @@ function placeOf(p){
   const name=(u?s.replace(u,''):s).trim();
   return {name,url:u||(name?'https://www.google.com/maps/search/?api=1&query='+enc(name):'')};
 }
-const dirUrl=(o,d,mode,way=[])=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+enc(o):'')+'&destination='+enc(d)+(way.length?'&waypoints='+enc(way.join('|')):'')+'&travelmode='+mode;
+const dirUrl=(o,d,mode)=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+enc(o):'')+'&destination='+enc(d)+'&travelmode='+mode;
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
 const gapTxt=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m>=60&&m%60?' ':'')+(m%60||!m?m%60+'분':'');
-// 시간과 장소가 모두 있는 일정만 시간 순서대로 잇는다. 휴대폰 브라우저는 경유지가 3곳까지라 5곳씩 끊는다
-function dayRoutes(L){
-  const S=[];L.forEach(p=>{const n=p.time&&placeOf(p).name;if(n&&n!==S[S.length-1])S.push(n)});
-  const R=[];for(let i=0;i<S.length-1;i+=4){const c=S.slice(i,i+5);R.push(dirUrl(c[0],c[c.length-1],'driving',c.slice(1,-1)))}
-  return R;
-}
 function renderPlans(){
   const L=plans(),d=today(),n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const past=p=>p.date<d||(p.date===d&&!!p.time&&p.time<t),next=L.find(p=>!past(p));
@@ -686,7 +694,7 @@ function renderPlans(){
   let h='',day='';
   for(const [i,p] of L.entries()){
     if(p.date!==day){day=p.date;const x=new Date(day+'T00:00'),k=trip.start?Math.round((x-new Date(trip.start+'T00:00'))/864e5)+1:0;
-      h+=`<div class="day"><span>${esc(isNaN(x)?day:(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')')}</span><span>${k>0&&(!trip.end||day<=trip.end)?k+'일차':''}${dayRoutes(L.filter(x=>x.date===day)).map((u,j,A)=>ext(u,'🗺️ 동선'+(A.length>1?' '+(j+1):' 보기'))).join('')}</span></div>`}
+      h+=`<div class="day"><span>${esc(isNaN(x)?day:(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')')}</span><span>${k>0&&(!trip.end||day<=trip.end)?k+'일차':''}</span></div>`}
     const pl=placeOf(p),to=p.time&&pl.name&&L.slice(i+1).find(x=>x.date===p.date&&x.time&&placeOf(x).name),tn=to&&placeOf(to).name;
     h+=`<div class="plan${p===next?' next':past(p)?' past':''}"><time>${esc(p.time||'종일')}</time><span class="t">${PK[p.kind]||'📌'} ${esc(p.title)}${p===next?'<em>다음 일정</em>':''}${p._wait?' <span class="tag wait">전송 대기</span>':''}</span><button class="edit" type="button" data-plan="${esc(p.id)}">고치기</button>
       ${pl.url?`<span class="p">${ext(pl.url,'📍 '+(pl.name?esc(pl.name)+' 지도':'지도 열기'))}${p===next&&pl.name?' &nbsp;'+ext(dirUrl('',pl.name,'transit'),'🧭 지금 위치에서 가기'):''}</span>`:''}${memoBox(p.memo)}
@@ -707,8 +715,8 @@ $('pForm').addEventListener('submit',e=>{e.preventDefault();const title=$('pName
   $('pSheet').classList.remove('on');toast('일정을 저장했어요')});
 $('pDel').addEventListener('click',()=>{const b=$('pDel');if(!planEd)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';return}
   queue({op:'del',c:'meta',id:planEd.id});$('pSheet').classList.remove('on');toast('일정을 삭제했어요')});
-['meSheet','qSheet','pSheet','lSheet','bSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
-addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','lSheet','bSheet'].forEach(i=>$(i).classList.remove('on'))});
+['meSheet','qSheet','pSheet','sSheet','lSheet','bSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
+addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','sSheet','lSheet','bSheet'].forEach(i=>$(i).classList.remove('on'))});
 
 /* ---------- 저장한 장소 ----------
    주소 → 좌표는 저장할 때 한 번만 찾아 장소에 함께 적어 둔다 (Nominatim/OpenStreetMap, 키 없음).
@@ -781,7 +789,7 @@ const saveGeo=(n,g)=>{geo[n]=g;store.set(K('geo'),geo)};
 async function locate(place){
   const {name,url}=placeOf({place}),pin=pinOf(url);if(pin)return {...pin,label:name||'지도 링크 위치'};
   if(!name)throw say('짧은 지도 링크만으로는 위치를 알 수 없어요. 일정의 장소 칸에 이름도 적어 주세요.');
-  const s=places().find(x=>x.name===name&&hasPos(x));if(s)return {lat:s.lat,lon:s.lon,label:s.name+(s.approx?' (대략 위치)':'')};
+  const s=places().find(x=>(x.name===name||x.ko===name)&&hasPos(x));if(s)return {lat:s.lat,lon:s.lon,label:s.name+(s.approx?' (대략 위치)':'')};
   if(geo[name])return geo[name];
   const g=await geocodeName(name);if(!g)throw say('공개 지도에서 이 이름을 못 찾았어요. 위 칸에 영어나 현지 이름을 넣어 보세요. 한 번 찾으면 이 휴대폰이 기억해요.');
   saveGeo(name,g);return g;
@@ -794,8 +802,13 @@ async function setCenter(){
   renderPlaces();
 }
 let baseOpts='';
+function sortPlaces(L,sort){
+  const near=(a,b)=>(a.m??1e12)-(b.m??1e12),nm=(a,b)=>(a.ko||a.name).localeCompare(b.ko||b.name,'ko'),rv=(a,b)=>(b.reviews||0)-(a.reviews||0),rt=(a,b)=>(b.rating||0)-(a.rating||0),ck=Object.keys(PC),ci=p=>ck.indexOf(PC[p.cat]?p.cat:'기타');
+  return L.sort({cat:(a,b)=>ci(a)-ci(b)||near(a,b)||rt(a,b)||rv(a,b)||nm(a,b),near:(a,b)=>near(a,b)||nm(a,b),rate:(a,b)=>rt(a,b)||rv(a,b)||near(a,b)||nm(a,b),rev:(a,b)=>rv(a,b)||rt(a,b)||nm(a,b),name:nm}[sort]);
+}
 function renderPlaces(){
-  const all=places(),R=+$('cR').value,sort=$('lSort').value,base=$('cBase').value;
+  const all=places();$('placeCnt').textContent=all.length?`${all.length}곳 저장됨 · 추가하고 고치기`:'맛집이나 카페를 저장해 두세요';
+  const R=+$('cR').value,sort=$('lSort').value,base=$('cBase').value;
   const inn=all.find(p=>p.cat==='숙소'&&hasPos(p)),seen=new Set(),PL=[...all.filter(p=>p.cat==='숙소').map(p=>({place:p.name,title:p.name,date:''})),...plans()].filter(p=>p.place&&!seen.has(p.place)&&seen.add(p.place));
   if(base&&base!==HERE&&!seen.has(base))PL.push({place:base,title:base,date:''});
   const o=`<option value="">정하지 않음</option><option value="${HERE}">📍 지금 내 위치</option>`+PL.map(p=>`<option value="${esc(p.place)}">${esc((placeOf(p).name||p.title)+(p.date?' ('+md(p.date)+')':''))}</option>`).join('');
@@ -807,8 +820,7 @@ function renderPlaces(){
   let L=all.filter(p=>!lCat||(p.cat||'기타')===lCat).map(p=>({...p,m:center&&hasPos(p)?meters(center,p):null}));
   const lost=center?L.filter(p=>p.m===null).length:0;
   if(center&&R<NOLIMIT)L=L.filter(p=>p.m!==null&&p.m<=R);
-  const near=(a,b)=>(a.m??1e12)-(b.m??1e12),nm=(a,b)=>(a.ko||a.name).localeCompare(b.ko||b.name,'ko'),rv=(a,b)=>(b.reviews||0)-(a.reviews||0),rt=(a,b)=>(b.rating||0)-(a.rating||0),ck=Object.keys(PC),ci=p=>ck.indexOf(PC[p.cat]?p.cat:'기타');
-  L.sort({cat:(a,b)=>ci(a)-ci(b)||near(a,b)||rt(a,b)||rv(a,b)||nm(a,b),near:(a,b)=>near(a,b)||nm(a,b),rate:(a,b)=>rt(a,b)||rv(a,b)||near(a,b)||nm(a,b),rev:(a,b)=>rv(a,b)||rt(a,b)||nm(a,b),name:nm}[sort]);
+  sortPlaces(L,sort);
   const M=[];if(cSay)M.push(cSay);else if(center)M.push('기준: '+center.label,`저장한 곳 ${L.length}곳${R<NOLIMIT?' · 반경 '+$('cRv').textContent+' 안':''}`);
   if(lost)M.push(`위치를 모르는 ${lost}곳은 ${R<NOLIMIT?'빠졌어요':'거리가 안 나와요'}. 고치기에서 주소나 좌표를 확인해 주세요.`);
   const g=toGeo.filter(id=>all.some(p=>p.id===id&&!hasPos(p))).length;if(g)M.push(`주소로 위치를 찾는 중… ${g}곳 남았어요.`);
@@ -846,7 +858,47 @@ function openPlace(p){
   opts('lCat',Object.keys(PC),p.cat||lCat||'음식점',k=>PC[k]+' '+k);
   $('lName').value=p.name||'';$('lKo').value=p.ko||'';$('lRev').value=p.reviews||'';$('lHours').value=p.hours||'';$('lRate').value=p.rating||'';$('lAddr').value=p.addr||'';$('lPin').value=p.pin||'';$('lMemo').value=p.memo||'';$('lSheet').classList.add('on')}
 $('lList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=places().find(x=>x.id===(b.dataset.ledit||b.dataset.toplan));if(!p)return;
-  if(b.dataset.ledit)openPlace(p);else openPlan(null,{title:p.ko||p.name,place:p.name,kind:{'음식점':'식사','카페':'식사','즐길거리':'관광','숙소':'숙소'}[p.cat]||'기타',memo:[p.hours&&p.hours.replace(/,/g,' /'),p.memo].filter(Boolean).join('\n')})});
+  if(b.dataset.ledit)openPlace(p);else openPlan(null,planFrom(p))});
+const planFrom=p=>({title:p.ko||p.name,place:p.name,kind:{'음식점':'식사','카페':'식사','즐길거리':'관광','숙소':'숙소'}[p.cat]||'기타',memo:[p.hours&&p.hours.replace(/,/g,' /'),p.memo].filter(Boolean).join('\n')});
+
+/* ---------- 빠른 일정 추가 ----------
+   지금 있는 곳(내 위치·숙소·일정에 적은 장소)을 고르고, 저장한 장소 중에서 골라 일정에 넣는다 */
+let S={},sRun=0;
+function sBases(){const d=today(),seen=new Set(),L=places().filter(p=>p.cat==='숙소').map(p=>({v:p.name,t:p.ko||p.name,k:'🏨'}));
+  const P=plans().filter(p=>p.place);[...P.filter(p=>p.date===d),...P.filter(p=>p.date!==d)].forEach(p=>L.push({v:p.place,t:placeOf(p).name||p.title,k:PK[p.kind]||'📌',date:p.date}));
+  return [{v:HERE,t:'지금 내 위치',k:'📍'},...L.filter(x=>!seen.has(x.t)&&seen.add(x.t))]}
+function renderQuickPlan(){
+  const chip=(d,v,on,t)=>`<button class="chip" type="button" data-${d}="${esc(v)}" aria-pressed="${on}">${t}</button>`,all=places(),ok=!!S.c;
+  $('sBase').innerHTML=sBases().map(b=>chip('b',b.v,b.v===S.b,`${b.k} ${esc(b.t)}${b.date?` <small>${md(b.date)}</small>`:''}`)).join('');
+  $('sPick').hidden=!ok;$('sAlt').hidden=!S.alt;
+  $('sSort').innerHTML=[['near','가까운순'],['rate','별점순'],['rev','리뷰 많은순'],['name','이름순']].map(([k,t])=>chip('s',k,k===S.sort,t)).join('');
+  $('sRad').innerHTML=[[300,'300m'],[500,'500m'],[1000,'1km'],[0,'제한 없음']].map(([k,t])=>chip('r',k,k===S.r,t)).join('');
+  const near=ok?all.filter(p=>p.cat!=='숙소').map(p=>({...p,m:hasPos(p)?meters(S.c,p):null})).filter(p=>!S.r||(p.m!==null&&p.m<=S.r)):[],cat=p=>PC[p.cat]?p.cat:'기타';
+  if(S.cat&&!near.some(p=>cat(p)===S.cat))S.cat='';
+  $('sCats').innerHTML=[['','전체'],...Object.keys(PC).filter(k=>near.some(p=>cat(p)===k)).map(k=>[k,PC[k]+' '+k])].map(([k,t])=>chip('c',k,k===S.cat,t+' '+near.filter(p=>!k||cat(p)===k).length)).join('');
+  const L=sortPlaces(near.filter(p=>!S.cat||cat(p)===S.cat),S.sort);
+  $('sMsg').textContent=S.say||(ok?`기준: ${S.c.label}`:'있는 곳을 누르면 근처에 저장한 장소가 나와요.');
+  $('sList').innerHTML=!ok?'':L.length?L.slice(0,S.n).map(p=>`<article class="cafe"><b>${PC[cat(p)]} ${esc(p.ko||p.name)}</b><span class="d">${p.m!==null?(p.approx?'약 ':'')+distTxt(p.m):''}</span>
+    ${p.rating||p.reviews||p.sub?`<small class="i">${[p.rating?`<span class="star">★ ${(+p.rating).toFixed(1)}</span>`:'',p.reviews?'리뷰 '+(+p.reviews).toLocaleString('ko-KR'):'',esc(p.sub||'')].filter(Boolean).join(' · ')}</small>`:''}${p.hours?`<small class="i">🕒 ${esc(p.hours)}</small>`:''}
+    <div><button type="button" data-add="${esc(p.id)}">+ 일정에 넣기</button>${ext(mapUrl(p.url)||'https://www.google.com/maps/search/?api=1&query='+enc([p.name,p.addr].filter(Boolean).join(' ')),'📍 지도')}</div></article>`).join('')+(L.length>S.n?`<div class="btns"><button class="btn" type="button" data-more>더 보기 (${L.length-S.n}곳)</button></div>`:''):`<div class="empty">${all.length?'근처에 저장한 곳이 없어요. 거리를 늘려 보세요.':'아직 저장한 장소가 없어요.<br>설정 › 저장한 장소에서 먼저 넣어 주세요.'}</div>`;
+}
+async function quickFrom(b){
+  const run=++sRun;S={...S,b,c:null,alt:false,n:20,say:b===HERE?'위치를 확인하는 중… 허용할지 물으면 허용을 눌러 주세요.':'위치를 찾는 중…'};renderQuickPlan();
+  try{const c=b===HERE?await here():await locate(b);if(run!==sRun)return;S.c=c;S.say=''}
+  catch(e){if(run!==sRun)return;S.say=e.say?e.message.replace('위 칸에','위에'):'찾지 못했어요. 다시 해 주세요.';S.alt=b!==HERE&&!!placeOf({place:b}).name}
+  renderQuickPlan()}
+$('quickPlan').addEventListener('click',()=>{sRun++;S={b:'',c:null,sort:'near',r:1000,cat:'',n:20,say:''};$('sAltIn').value='';renderQuickPlan();$('sSheet').classList.add('on')});
+$('sAlt').addEventListener('submit',async e=>{e.preventDefault();const q=$('sAltIn').value.trim(),b=S.b,run=++sRun;if(!q)return;S.say='위치를 찾는 중…';renderQuickPlan();
+  try{const g=await geocodeName(q);if(run!==sRun)return;if(g){saveGeo(placeOf({place:b}).name,g);$('sAltIn').value='';return quickFrom(b)}S.say=`'${q}'도 못 찾았어요. 근처 역 이름으로 해 보세요.`}
+  catch(x){if(run!==sRun)return;S.say=x.say?x.message:'찾지 못했어요. 다시 해 주세요.'}renderQuickPlan()});
+$('sSheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.b!==undefined)return quickFrom(d.b);
+  if(d.s)S.sort=d.s;else if(d.r!==undefined)S.r=+d.r;else if(d.c!==undefined)S.cat=d.c;else if(d.more!==undefined)S.n+=20;
+  else if(d.add){const p=places().find(x=>x.id===d.add);if(!p)return;
+    const date=sBases().find(x=>x.v===S.b)?.date||(trip.start&&today()<trip.start?trip.start:today()),n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/10)*10;
+    $('sSheet').classList.remove('on');return openPlan(null,{...planFrom(p),date,time:date===today()&&m<1440?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):''})}
+  else return;
+  if(d.more===undefined)S.n=20;renderQuickPlan()});
 $('lForm').addEventListener('submit',e=>{e.preventDefault();const name=$('lName').value.trim(),pin=$('lPin').value.trim();if(!name)return toast('이름을 적어 주세요');
   if(pin&&!pinOf(pin))return toast('좌표는 35.6812, 139.7671처럼 적어 주세요');
   const id=placeEd?.id||'place-'+newId(),d={id,at:placeEd?.at||Date.now(),name,cat:$('lCat').value,addr:$('lAddr').value.trim().replace(/\s*\n\s*/g,' '),pin,rating:+$('lRate').value||0,reviews:Math.round(+$('lRev').value)||0,ko:$('lKo').value.trim(),hours:$('lHours').value.trim(),memo:$('lMemo').value.trim(),by:placeEd?.by||me()};
@@ -982,10 +1034,13 @@ $('selDel').addEventListener('click',()=>{const b=$('selDel');if(!sel?.size)retu
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.f;render()}});
 $('oweBox').addEventListener('click',e=>{if(e.target.id!=='payBack')return;const C=calc(entries()),B=boss();
   openSheet(null,{type:'mv',dir:'out',pocket:'acct',purpose:'총무 개인돈 돌려받기',who:B,amt:Math.round(C.per[B].bal)})});
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(sel)endSel();
-  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  tab=b.dataset.v;document.querySelector('.hero').hidden=tab==='plan'||tab==='place';['list','plan','place','settle','setup'].forEach(v=>$('v-'+v).hidden=v!==tab);
-  $('addBtn').style.display=['list','plan','place'].includes(tab)?'':'none';render()});
+function go(v){if(sel)endSel();tab=v;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
+  document.querySelector('.gear').setAttribute('aria-pressed',v==='setup'||v==='place');
+  document.querySelector('.hero').hidden=v==='plan'||v==='place';['list','plan','place','settle','setup'].forEach(x=>$('v-'+x).hidden=x!==v);
+  $('addBtn').style.display=['list','plan','place'].includes(v)?'':'none';render()}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+$('placeBack').addEventListener('click',()=>go('setup'));
 
 $('setupForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
