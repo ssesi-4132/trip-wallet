@@ -34,7 +34,8 @@ button,input,select,textarea{font-family:var(--f);letter-spacing:inherit}
 
 /* 상단: 여행 이름과 동기화 상태 */
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:18px 0 14px}
-.tools{display:flex;align-items:center;gap:6px;margin-left:auto}
+.tools{display:grid;grid-template-columns:auto auto;align-items:center;gap:5px 6px;margin-left:auto}
+#ver{grid-column:1/-1;text-align:right;font-size:11px;line-height:1.2;color:var(--mute);padding-right:6px;font-variant-numeric:tabular-nums}
 .gear{border:0;background:var(--surf);color:var(--ink);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;min-height:40px}.gear[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 header h1{font-size:22px;font-weight:750;margin:0;flex:1 1 130px;line-height:1.2;letter-spacing:-.03em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;background:var(--surf);color:var(--mute);white-space:nowrap}
@@ -244,7 +245,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="wrap"><header><h1 id="tripName">여행 총무 지갑</h1><button class="lockBtn" id="lockBtn" type="button" hidden>🔒 적기</button><div class="tools"><span class="pill" id="sync">불러오는 중</span><button class="gear" type="button" data-v="setup" aria-pressed="false">⚙️ 설정</button></div></header>
+<div class="wrap"><header><h1 id="tripName">여행 총무 지갑</h1><button class="lockBtn" id="lockBtn" type="button" hidden>🔒 적기</button><div class="tools"><span class="pill" id="sync">불러오는 중</span><button class="gear" type="button" data-v="setup" aria-pressed="false">⚙️ 설정</button><small id="ver" hidden></small></div></header>
 <div class="hero">
   <div class="wallet">
     <div><small>공금 현금</small><div class="big num" id="cash">¥0</div></div>
@@ -1055,13 +1056,18 @@ const mine=[...document.querySelectorAll('style,script:not([src])')].map(x=>x.te
 const busy=()=>!!sel||tab==='setup'||!!document.querySelector('.sheet.on,.full.on')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
 let updAt=0;
 async function checkUpdate(auto){
-  updAt=Date.now();let t;
-  try{const r=await fetch('./',{cache:'no-store'});if(!r.ok)return null;t=await r.text()}catch{return null}
-  if(!/id="updBar"/.test(t)||mine.every(x=>t.includes(x))){$('updBar').hidden=true;return false}
+  updAt=Date.now();let t,at;
+  try{const r=await fetch('./',{cache:'no-store'});if(!r.ok)return null;t=await r.text();at=Date.parse(r.headers.get('last-modified'))}catch{return null}
+  if(!/id="updBar"/.test(t)||mine.every(x=>t.includes(x))){if(at)showVer(at);$('updBar').hidden=true;return false}
   let last=0;try{last=+sessionStorage.getItem('tw.upd')||0}catch{}
   if(auto&&!busy()&&Date.now()-last>6e4)reloadNew();else $('updBar').hidden=false;
   return true}
 function reloadNew(){try{sessionStorage.setItem('tw.upd',Date.now())}catch{}location.reload()}
+// 지금 열린 화면이 사이트에 올라간 시각. 서버 화면과 똑같을 때 받은 시각만 믿고, 인터넷이 없을 때를 위해 외워 둔다
+const myVer=mine.join('').split('').reduce((a,c)=>(a*31+c.charCodeAt(0))|0,0);
+function showVer(t){if(t)store.set('tw.ver',{v:myVer,t});const s=store.get('tw.ver',null),d=new Date(s?.v===myVer?s.t:NaN);if(isNaN(d))return;
+  $('ver').textContent=`버전 업데이트: ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;$('ver').hidden=false}
+showVer();
 function startUpdates(){
   const back=()=>{if(document.visibilityState==='visible'&&Date.now()-updAt>5000)checkUpdate(true)};
   document.addEventListener('visibilitychange',back);addEventListener('pageshow',e=>{if(e.persisted)back()});
