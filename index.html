@@ -52,7 +52,7 @@ header h1{font-size:22px;font-weight:750;margin:0;flex:1 1 130px;line-height:1.2
 .wfoot span{display:block;font-size:13px;color:rgba(255,255,255,.6);font-weight:500}
 .wfoot b{font-size:clamp(19px,5.4vw,24px);font-weight:700;letter-spacing:-.03em}
 .wfoot .r{text-align:right}.wfoot .r b{font-size:17px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surf);border-radius:var(--r);padding:14px 4px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--surf);border-radius:var(--r);padding:14px 4px}
 .stats>div{padding:0 12px;border-left:1px solid var(--line)}.stats>div:first-child{border:0}
 .stats b{display:block;font-size:clamp(16px,4.6vw,20px);font-weight:750;line-height:1.25}
 .stats span{font-size:13px;color:var(--mute);font-weight:500}
@@ -255,7 +255,6 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <div class="stats">
     <div><span>총 지출</span><b class="num" id="sTotal">₩0</b></div>
     <div><span>1인당</span><b class="num" id="sPer">₩0</b></div>
-    <div><span id="sOweL">총무 개인돈</span><b class="num" id="sOwe">₩0</b></div>
   </div>
 </div></div>
 <nav><div class="seg2" role="tablist">
@@ -577,8 +576,6 @@ function render(){
   $('sTotal').textContent=won(C.total);
   $('sPer').textContent=won(C.total/C.M.length);
   const bb=C.per[B]?.bal||0;
-  $('sOwe').textContent=won(Math.abs(bb));
-  $('sOweL').textContent=bb>=0?`${B}에게 줄 돈`:`${B}가 낼 돈`;
   $('sRate').textContent=C.xj?'₩'+(C.cashRate*100).toFixed(1):'₩'+(+trip.rate||930);
   const n=pending.length;
   $('sync').textContent=n?`전송 대기 ${n}건`:online?'실시간 공유 중':'오프라인 · 저장본';
