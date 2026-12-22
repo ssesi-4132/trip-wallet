@@ -71,6 +71,7 @@ section{padding:4px 0 12px}
 .chip{flex:none;border:0;background:var(--surf);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:38px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #list .row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.upd{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;border:0;border-radius:99px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;padding:13px 20px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 #holdTip{text-align:center;margin-top:12px}.quickBox[inert]{opacity:.4}
 .day{font-size:13px;font-weight:650;color:var(--mute);margin:20px 4px 8px;display:flex;justify-content:space-between}
 .row{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:15px 16px;background:var(--surf);cursor:pointer;border:0;width:100%;text-align:left;color:inherit;font:inherit;border-bottom:1px solid var(--line);transition:background .15s}
@@ -347,6 +348,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <h2>공유와 오프라인</h2>
     <p class="note">링크를 아는 사람은 누구나 볼 수 있고, 적는 건 비밀번호를 넣은 휴대폰만 돼요. 계좌번호 같은 건 적지 마세요.</p>
     <div class="btns"><button class="btn p" id="shareBtn" type="button">여행 링크 복사</button><button class="btn owner" id="relock" type="button">이 휴대폰 잠그기</button></div>
+    <div class="btns"><button class="btn" id="updBtn" type="button">최신 화면인지 확인하기</button></div>
     <div class="btns owner"><button class="btn" id="expBtn" type="button">기록 백업</button><button class="btn" id="impBtn" type="button">백업 가져오기</button><button class="btn" id="newTrip" type="button">새 여행</button></div>
     <input id="impFile" type="file" accept=".json,application/json" hidden>
     <p class="note">누가 적으면 같은 링크를 연 모두에게 바로 보여요. 인터넷이 끊겨도 마지막으로 본 내용은 그대로 보이고, 새로 적은 기록은 휴대폰에 보관했다가 연결되면 자동으로 올라갑니다.</p>
@@ -453,6 +455,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
   <p class="hint" id="pwMsg" role="alert"></p><div class="btns"><button class="btn p" id="pwOk" type="submit">확인</button></div></form></div>
 <div class="start" id="start" hidden><h2>여행 총무 지갑</h2><p>친구가 보내 준 여행 링크로 들어오면 바로 보여요. 총무라면 새 여행을 만드세요.</p><button class="btn p" id="startNew" type="button">새 여행 만들기</button>
   <form id="linkForm"><label for="linkIn">받은 여행 링크가 있으면 붙여 넣으세요</label><input id="linkIn" autocomplete="off" placeholder="https://…#…"><div class="btns"><button class="btn" type="submit">여행 열기</button></div></form></div>
+<button class="upd" id="updBar" type="button" hidden>✨ 새 화면이 나왔어요 · 눌러서 바꾸기</button>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -1045,6 +1048,27 @@ $('selDel').addEventListener('click',()=>{const b=$('selDel');if(!sel?.size)retu
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.f;render()}});
 $('oweBox').addEventListener('click',e=>{if(e.target.id!=='payBack')return;const C=calc(entries()),B=boss();
   openSheet(null,{type:'mv',dir:'out',pocket:'acct',purpose:'총무 개인돈 돌려받기',who:B,amt:Math.round(C.per[B].bal)})});
+/* ---------- 새 화면으로 바꾸기 ----------
+   홈 화면 앱은 껐다 켜도 옛 화면이 메모리에 남아 있을 때가 많다. 앱으로 돌아올 때마다 서버의 화면과 비교해
+   다르면 새로 연다. 적는 중이면 끊지 않고 알림만 띄운다. 안 올라간 기록은 휴대폰에 보관돼 있어 안전하다. */
+const mine=[...document.querySelectorAll('style,script:not([src])')].map(x=>x.textContent).filter(t=>t.length>500);
+const busy=()=>!!sel||tab==='setup'||!!document.querySelector('.sheet.on,.full.on')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
+let updAt=0;
+async function checkUpdate(auto){
+  updAt=Date.now();let t;
+  try{const r=await fetch('./',{cache:'no-store'});if(!r.ok)return null;t=await r.text()}catch{return null}
+  if(!/id="updBar"/.test(t)||mine.every(x=>t.includes(x))){$('updBar').hidden=true;return false}
+  let last=0;try{last=+sessionStorage.getItem('tw.upd')||0}catch{}
+  if(auto&&!busy()&&Date.now()-last>6e4)reloadNew();else $('updBar').hidden=false;
+  return true}
+function reloadNew(){try{sessionStorage.setItem('tw.upd',Date.now())}catch{}location.reload()}
+function startUpdates(){
+  const back=()=>{if(document.visibilityState==='visible'&&Date.now()-updAt>5000)checkUpdate(true)};
+  document.addEventListener('visibilitychange',back);addEventListener('pageshow',e=>{if(e.persisted)back()});
+  setInterval(()=>{if(document.visibilityState==='visible')checkUpdate(false)},3e5);checkUpdate(true)}
+$('updBar').addEventListener('click',reloadNew);
+$('updBtn').addEventListener('click',async()=>{const r=await checkUpdate(false);toast(r===null?'인터넷이 연결되면 다시 눌러 주세요':r?'새 화면이 있어요. 위의 알림을 눌러 주세요':'지금 최신 화면이에요')});
+
 function go(v){if(sel)endSel();tab=v;
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
   document.querySelector('.gear').setAttribute('aria-pressed',v==='setup'||v==='place');
@@ -1220,7 +1244,8 @@ $('linkForm').addEventListener('submit',e=>{e.preventDefault();const s=$('linkIn
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('installBtn').hidden=false});
   addEventListener('appinstalled',()=>{$('installBtn').hidden=true;toast('홈 화면에 설치했어요')});
   $('installBtn').addEventListener('click',async()=>{if(!ask)return;const a=ask;ask=null;$('installBtn').hidden=true;await a.prompt()});
-  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  startUpdates();
 }
 
 function connect(){

@@ -10,7 +10,8 @@ self.addEventListener('fetch',e=>{
   const key=q.mode==='navigate'?'./':q;
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
-    const net=fetch(q).then(r=>{if(r.ok)e.waitUntil(c.put(key,r.clone()));return r});
+    // 브라우저가 잠깐 외워 둔 옛 파일 말고, 바뀌었는지 서버에 꼭 물어본다
+    const net=(u.origin===location.origin?fetch(q.url,{cache:'no-cache'}):fetch(q)).then(r=>{if(r.ok)e.waitUntil(c.put(key,r.clone()));return r});
     net.catch(()=>{});
     const old=await c.match(key);
     if(!old)return net;
