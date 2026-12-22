@@ -218,7 +218,6 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 .plan .leg{grid-column:2/-1;margin-top:10px;padding-top:9px;border-top:1.5px dashed var(--line);font-size:13px;color:var(--mute)}
 .plan .leg b{color:var(--ink)}.plan .leg div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .plan .go{background:light-dark(rgba(42,91,215,.1),rgba(126,164,255,.16));color:var(--blue);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:650;text-decoration:none}
-.plan button.go{border:0;cursor:pointer;min-height:34px;margin-top:4px;color:var(--warn);background:light-dark(#fff1dc,#2e2413)}
 #cMsg{white-space:pre-line}
 #cR{padding:0;min-height:40px;background:none;accent-color:var(--acc)}
 .cHead{display:flex;justify-content:space-between;align-items:baseline}.cHead output{font-size:18px;font-weight:800;color:var(--acc-ink)}
@@ -690,7 +689,7 @@ function renderPlans(){
       h+=`<div class="day"><span>${esc(isNaN(x)?day:(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')')}</span><span>${k>0&&(!trip.end||day<=trip.end)?k+'일차':''}${dayRoutes(L.filter(x=>x.date===day)).map((u,j,A)=>ext(u,'🗺️ 동선'+(A.length>1?' '+(j+1):' 보기'))).join('')}</span></div>`}
     const pl=placeOf(p),to=p.time&&pl.name&&L.slice(i+1).find(x=>x.date===p.date&&x.time&&placeOf(x).name),tn=to&&placeOf(to).name;
     h+=`<div class="plan${p===next?' next':past(p)?' past':''}"><time>${esc(p.time||'종일')}</time><span class="t">${PK[p.kind]||'📌'} ${esc(p.title)}${p===next?'<em>다음 일정</em>':''}${p._wait?' <span class="tag wait">전송 대기</span>':''}</span><button class="edit" type="button" data-plan="${esc(p.id)}">고치기</button>
-      ${pl.url?`<span class="p">${ext(pl.url,'📍 '+(pl.name?esc(pl.name)+' 지도':'지도 열기'))}${p===next&&pl.name?' &nbsp;'+ext(dirUrl('',pl.name,'transit'),'🧭 지금 위치에서 가기'):''}<br><button class="go" type="button" data-cafe="${esc(p.place)}">🔎 주변에 저장한 곳</button></span>`:''}${memoBox(p.memo)}
+      ${pl.url?`<span class="p">${ext(pl.url,'📍 '+(pl.name?esc(pl.name)+' 지도':'지도 열기'))}${p===next&&pl.name?' &nbsp;'+ext(dirUrl('',pl.name,'transit'),'🧭 지금 위치에서 가기'):''}</span>`:''}${memoBox(p.memo)}
       ${tn&&tn!==pl.name?`<div class="leg">↓ 다음 장소 <b>${esc(tn)}</b> · ${gapTxt(mins(to.time)-mins(p.time))} 뒤<div>${ext(dirUrl(pl.name,tn,'transit'),'🚃 대중교통','go')}${ext(dirUrl(pl.name,tn,'walking'),'🚶 걷기','go')}</div></div>`:''}</div>`}
   $('planList').innerHTML=h;
 }
@@ -833,8 +832,6 @@ $('lCats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(
 $('lSort').addEventListener('change',()=>{if($('lSort').value==='near'&&!$('cBase').value)nearBase(HERE);else renderPlaces()});
 $('cBase').addEventListener('change',()=>{if($('cBase').value&&$('lSort').value==='cat')$('lSort').value='near';if(!$('cBase').value&&$('lSort').value==='near')$('lSort').value='cat';setCenter()});
 $('cR').addEventListener('input',renderPlaces);
-$('planList').addEventListener('click',e=>{const b=e.target.closest('[data-cafe]');if(!b)return;
-  document.querySelector('nav [data-v=place]').click();lCat='';$('lSort').value='near';$('cR').value=1000;nearBase(b.dataset.cafe)});
 $('cAlt').addEventListener('submit',async e=>{e.preventDefault();const q=$('cAltIn').value.trim(),name=placeOf({place:$('cBase').value}).name,run=++cRun;if(!q||!name)return;
   center=null;cSay='위치를 찾는 중…';renderPlaces();
   try{const g=await geocodeName(q);if(run!==cRun)return;if(g){saveGeo(name,g);return setCenter()}cSay=`'${q}'도 못 찾았어요. 근처 역 이름으로 해 보세요.`}
