@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 비밀 링크(여행 번호)를 아는 사람은 보기, 비밀번호로 들어온 사람만 적기
+    match /trips/{trip}/{kind}/{id} {
+      allow read: if kind in ['entries', 'meta'];
+      allow write: if kind in ['entries', 'meta']
+        && request.auth != null
+        && request.auth.token.email == 'writer@example.com'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+  }
+}
