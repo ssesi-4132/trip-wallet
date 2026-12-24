@@ -22,7 +22,7 @@ if(!IOS)document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href=
   --acc:#f04a24;--acc-ink:light-dark(#d23a16,#ff7a5c);--acc-soft:light-dark(#fff0eb,#2d1912);
   --card:light-dark(#121317,#1c1d22);
   --ok:light-dark(#0f8a55,#4fd597);--neg:light-dark(#d23a16,#ff7a5c);--warn:light-dark(#b86a00,#ffb547);--blue:light-dark(#2a5bd7,#7ea4ff);
-  --r:20px;--f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+  --yen:light-dark(#123f9e,#86abff);--r:20px;--f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -85,6 +85,7 @@ section{padding:4px 0 12px}
 .day+.row:has(+.day),.day+.row:last-child{border-radius:var(--r)}
 .row .t{font-weight:650;font-size:16px;overflow-wrap:anywhere}
 .row .a{text-align:right;font-weight:750;font-size:16px;font-variant-numeric:tabular-nums}
+.yen,.row .a.yen,.budget b.yen{color:var(--yen)}.wallet .yen{color:#9dbcff}
 .row .m{font-size:13px;color:var(--mute);line-height:1.45}
 .row .k{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
 .row .t,.row .m,.memo{word-break:keep-all;overflow-wrap:anywhere}
@@ -252,7 +253,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 <div class="wrap"><header><h1 id="tripName">여행 총무 지갑</h1><button class="lockBtn" id="lockBtn" type="button" hidden>🔒 적기</button><div class="tools"><span class="pill" id="sync">불러오는 중</span><button class="gear" type="button" data-v="setup" aria-pressed="false">⚙️ 설정</button><small id="ver" hidden></small></div></header>
 <div class="hero">
   <div class="wallet">
-    <div><small>공금 현금</small><div class="big num" id="cash">¥0</div></div>
+    <div><small>공금 현금</small><div class="big num yen" id="cash">¥0</div></div>
     <div class="wfoot">
       <div><span>모임통장</span><b class="num" id="acct">₩0</b></div>
       <div class="r"><span>내 환율 · 100엔</span><b class="num" id="sRate">–</b></div>
@@ -480,6 +481,7 @@ const FUND='공금';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(n<0?'−':'')+'₩'+Math.abs(Math.round(n||0)).toLocaleString('ko-KR');
+const yenH=n=>`<span class="yen">${yen(n)}</span>`; // 화면에서 엔화는 파란색, 원화는 검은색
 const yen=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n||0)).toLocaleString('ko-KR');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -571,19 +573,19 @@ function row0(e,C){
     const who=(e.split||[]).filter(n=>C.per[n]),k=who.length||C.M.length;
     const sp=(who.length&&who.length<C.M.length?who.join(', ')+' 몫':k+'명 나눔')+(k>1?' · 1인 '+won(C.krwOf(e)/k):'');
     const own=e.payer&&e.payer!==FUND?`<span class="tag me">${esc(e.payer)} 돈</span>`:'';
-    return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.title||e.cat)}</span><span class="a num">${e.cur==='KRW'?won(e.amt):yen(e.amt)}</span>
+    return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.title||e.cat)}</span><span class="a num${e.cur==='KRW'?'':' yen'}">${e.cur==='KRW'?won(e.amt):yen(e.amt)}</span>
     <span class="m">${w}${own}<span class="tag ${e.method==='card'?'card':'cash'}">${e.method==='card'?'카드':'현금'}</span>${esc(e.cat||'')}<span class="ln">${esc(sp)}</span>${byLine(e)}</span><span class="k num">${e.cur==='KRW'?'':won(C.krwOf(e))}</span>${memo}</button>`;
   }
   if(e.type==='ex'){
     const own=e.src&&e.src!==FUND?`<span class="tag me">${esc(e.src)} 계좌</span>`:'';
-    return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.where||'환전')}</span><span class="a num">+${yen(e.jpy)}</span>
+    return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.where||'환전')}</span><span class="a num yen">+${yen(e.jpy)}</span>
     <span class="m">${w}${own}<span class="tag ex">ATM·환전</span>100엔 = ₩${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}${byLine(e)}</span><span class="k num">${won(e.krw)}</span>${memo}</button>`;
   }
   if(e.dir==='boss')return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.who)} → ${esc(e.to||boss())} 계좌</span><span class="a num">${won(e.amt)}</span>
   <span class="m">${w}<span class="tag mv">총무에게 직접</span>${esc(e.purpose||'')}${byLine(e)}</span><span class="k num"></span>${memo}</button>`;
   const pk=e.pocket==='cash'?'공금 현금':'모임통장',amt=e.pocket==='cash'?yen(e.amt):won(e.amt);
   const t=e.dir==='in'?`${esc(e.who)} → ${pk}`:`${pk} → ${esc(e.who)}`;
-  return `<button class="row" data-id="${esc(e.id)}"><span class="t">${t}</span><span class="a num">${e.dir==='in'?'+':'−'}${amt}</span>
+  return `<button class="row" data-id="${esc(e.id)}"><span class="t">${t}</span><span class="a num${e.pocket==='cash'?' yen':''}">${e.dir==='in'?'+':'−'}${amt}</span>
   <span class="m">${w}<span class="tag mv">${esc(e.purpose||'돈 옮기기')}</span>${byLine(e)}</span><span class="k num">${e.pocket==='cash'?won(C.mvKrw(e)):''}</span>${memo}</button>`;
 }
 
@@ -641,13 +643,13 @@ function render(){
     <p class="note">${Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+' '+won(v)).join(' · ')||'아직 이 사람 몫의 지출이 없어요.'}</p>
     ${mine.length?`<div class="box"><table class="stack"><thead><tr><th>날짜·내용</th><th>전체</th><th>나눈 사람</th><th>${esc(person)} 몫</th></tr></thead><tbody>${mine.map(e=>{const w=(e.split||[]).filter(n=>C.per[n]);return `<tr><td>${esc((e.date||'').slice(5))} ${esc(e.title||e.cat)}${e.payer&&e.payer!==FUND?' <span class="tag me">'+esc(e.payer)+' 돈</span>':''}</td><td class="num">${won(C.krwOf(e))}</td><td>${w.length&&w.length<C.M.length?esc(w.join('·')):'모두'}</td><td class="num"><b>${won(part(e))}</b></td></tr>`}).join('')}</tbody></table></div>`:''}`;
   }
-  $('pockets').innerHTML=`<div><span>모임통장</span><b class="num">${won(C.acct)}</b></div><div><span>공금 현금</span><b class="num">${yen(C.cash)}</b><span class="num">≈ ${won(C.cash*C.cashRate)}</span></div>`;
+  $('pockets').innerHTML=`<div><span>모임통장</span><b class="num">${won(C.acct)}</b></div><div><span>공금 현금</span><b class="num yen">${yen(C.cash)}</b><span class="num">≈ ${won(C.cash*C.cashRate)}</span></div>`;
   $('fundNote').textContent=(C.acct<0?'모임통장이 마이너스예요. 회비나 선입금을 아직 안 적었거나, 통장 잔액보다 많이 썼어요. ':'')+(C.cash<0?'공금 현금이 마이너스예요. 환전 기록이 빠졌는지 확인해 주세요.':'');
   const mx=Math.max(1,...Object.values(C.cats));
   $('cats').innerHTML=Object.keys(C.cats).length?Object.entries(C.cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><div><span>${esc(k)}</span><span class="num">${won(v)}</span></div><i style="width:${v/mx*100}%"></i></div>`).join(''):'<p class="note">지출을 적으면 분류별로 보여요.</p>';
   const mm=Math.max(1,C.meth.cash,C.meth.card);
   $('methods').innerHTML=[['현금',C.meth.cash,''],['카드',C.meth.card,'s']].map(([k,v,c])=>`<div class="bar"><div><span>${k}</span><span class="num">${won(v)}</span></div><i class="${c}" style="width:${v/mm*100}%"></i></div>`).join('');
-  $('exList').innerHTML=C.ex.length?`<table><thead><tr><th>날짜·장소</th><th>엔</th><th>원</th><th>100엔</th></tr></thead><tbody>${C.ex.map(e=>`<tr><td>${esc((e.date||'').slice(5))} ${esc(e.where||'')}${e.src&&e.src!==FUND?' ('+esc(e.src)+')':''}</td><td class="num">${yen(e.jpy)}</td><td class="num">${won(e.krw)}</td><td class="num">${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}</td></tr>`).join('')}<tr><td><b>합계·평균</b></td><td class="num"><b>${yen(C.xj)}</b></td><td class="num"><b>${won(C.xk)}</b></td><td class="num"><b>${C.xj?(C.cashRate*100).toFixed(1):'–'}</b></td></tr></tbody></table>`:'<p class="note">ATM 출금이나 환전을 적으면 실제 환율이 계산돼요.</p>';
+  $('exList').innerHTML=C.ex.length?`<table><thead><tr><th>날짜·장소</th><th>엔</th><th>원</th><th>100엔</th></tr></thead><tbody>${C.ex.map(e=>`<tr><td>${esc((e.date||'').slice(5))} ${esc(e.where||'')}${e.src&&e.src!==FUND?' ('+esc(e.src)+')':''}</td><td class="num yen">${yen(e.jpy)}</td><td class="num">${won(e.krw)}</td><td class="num">${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}</td></tr>`).join('')}<tr><td><b>합계·평균</b></td><td class="num"><b class="yen">${yen(C.xj)}</b></td><td class="num"><b>${won(C.xk)}</b></td><td class="num"><b>${C.xj?(C.cashRate*100).toFixed(1):'–'}</b></td></tr></tbody></table>`:'<p class="note">ATM 출금이나 환전을 적으면 실제 환율이 계산돼요.</p>';
 
   if(!document.activeElement?.closest?.('#setupForm')){$('fTrip').value=trip.name||'';$('fMembers').value=(trip.members||[]).join(', ');$('fRate').value=trip.rate||'';$('fOpen').value=trip.openAcct||'';$('fStart').value=trip.start||'';$('fEnd').value=trip.end||'';$('fBudget').value=trip.budget||''}
   document.body.classList.toggle('ro',readOnly);$('lockBtn').hidden=!readOnly||!db;
@@ -662,9 +664,9 @@ function renderBudget(E,C){
   const who=me(),used=C.exp.filter(e=>e.date===d&&e.cat!=='숙소').reduce((s,e)=>{
     const w=(e.split||[]).filter(n=>C.per[n]),L=w.length?w:C.M,k=C.krwOf(e);
     return s+(who?(L.includes(who)?k/L.length:0):k/C.M.length)},0)/C.cashRate,left=Math.round(B-used);
-  el.innerHTML=`<span class="top"><span>${who?esc(who)+' · ':''}오늘 ${left>=0?'남은 돈':'넘게 쓴 돈'}</span><b class="num ${left<0?'neg':''}">${yen(Math.abs(left))}</b></span>
+  el.innerHTML=`<span class="top"><span>${who?esc(who)+' · ':''}오늘 ${left>=0?'남은 돈':'넘게 쓴 돈'}</span><b class="num ${left<0?'neg':'yen'}">${yen(Math.abs(left))}</b></span>
     <span class="stackbar"><i class="${left<0?'over':''}" style="width:${Math.min(100,used/B*100)}%"></i></span>
-    <small>예산 ${yen(B)} 중 ${yen(used)} 씀 (숙소 빼고)${who?'':' · 한 사람 평균이에요. 눌러서 내 이름을 고르세요'}</small>`;
+    <small>예산 ${yenH(B)} 중 ${yenH(used)} 씀 (숙소 빼고)${who?'':' · 한 사람 평균이에요. 눌러서 내 이름을 고르세요'}</small>`;
 }
 function showFly(edit){
   const L=String(trip.flight||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -1166,7 +1168,7 @@ function vInfo(n,C){const b=C.per[n].bal,B=boss();
   return {cls:'v-get',label:'돌려받을 돈',amt:won(b),say:'돌려받기'}}
 const scRow=(l,v,c='')=>`<div class="sc-r ${c}"><span>${l}</span><span class="num">${v}</span></div>`;
 const scHead=(title)=>`<div class="sc-top"><small>${esc(trip.name||'여행')} · ${fmtNow()}</small><h3>${title}</h3></div>`;
-const scFoot=C=>`<div class="sc-f"><span>남은 공금 · 통장 ${won(C.acct)} · 현금 ${yen(C.cash)}</span><span>총무 ${esc(boss())}</span></div>`;
+const scFoot=C=>`<div class="sc-f"><span>남은 공금 · 통장 ${won(C.acct)} · 현금 ${yenH(C.cash)}</span><span>총무 ${esc(boss())}</span></div>`;
 function card(n,C){
   const p=C.per[n],v=vInfo(n,C);
   const mine=C.exp.filter(e=>{const w=(e.split||[]).filter(x=>C.per[x]);return (w.length?w:C.M).includes(n)}).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
