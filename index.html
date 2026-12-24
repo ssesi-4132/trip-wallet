@@ -181,7 +181,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 .checks label{margin:0;display:flex;align-items:center;gap:7px;border-radius:99px;padding:9px 15px;background:var(--surf);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;border:1.5px solid var(--line)}
-.checks input{width:auto;min-height:0;accent-color:var(--acc)}
+.checks label[hidden]{display:none}.checks input{width:auto;min-height:0;accent-color:var(--acc)}
 .checks label:has(input:checked){border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink)}
 .splitBox{background:var(--sunk);border-radius:18px;padding:4px 14px 12px;margin-top:14px}
 .splitHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -300,8 +300,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <div class="who" id="whoChips" hidden></div>
     <div id="personView" hidden></div>
     <h2>누가 얼마를 받고, 더 내야 하나</h2>
-    <p class="note">기존 회비 + 추가 회비 + 개인 결제 − 받은 돈(용돈·돌려받은 돈) − 자기 몫. <span class="pos">+</span>는 돌려받을 돈, <span class="neg">−</span>는 더 내야 할 돈이에요.</p>
-    <div class="box"><table class="stack"><thead><tr><th>이름</th><th>기존 회비</th><th>추가 회비</th><th>개인 결제</th><th>받은 돈</th><th>몫</th><th>정산</th></tr></thead><tbody id="settleBody"></tbody></table></div>
+    <p class="note">기존 회비 + 추가 회비 + 개인 결제 − 받은 돈(용돈·돌려받은 돈) − 자기 몫. 총무 계좌로 바로 보낸 돈은 보낸 사람에게 더하고 총무에게서 빼요. <span class="pos">+</span>는 돌려받을 돈, <span class="neg">−</span>는 더 내야 할 돈이에요.</p>
+    <div class="box"><table class="stack"><thead><tr><th>이름</th><th>기존 회비</th><th>추가 회비</th><th>개인 결제</th><th>받은 돈</th><th id="thTx" hidden>총무 이체</th><th>몫</th><th>정산</th></tr></thead><tbody id="settleBody"></tbody></table></div>
     <h2>회비 말고 더 든 돈</h2>
     <p class="note">각자 몫 중에서 기존 회비로 충당한 부분(회색)과, 그걸 넘어서 추가로 부담한 부분(주황)이에요.</p>
     <div class="box" id="burden"></div>
@@ -345,6 +345,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
     <b>총무가 내 카드·내 돈으로 결제했을 때</b> — 지출 › 누구 돈으로 › "총무 개인 돈". 총무가 받을 돈에 자동으로 쌓여요.<br>
     <b>모임통장에서 총무 계좌로 돌려받을 때</b> — 정산 탭의 "통장에서 돌려받기" 버튼, 또는 돈 옮기기 › 공금 → 사람 › 모임통장.<br>
     <b>회비가 모자라 총무 돈을 먼저 넣을 때</b> — 돈 옮기기 › 사람 → 공금 › 선입금. 나중에 돌려받으면 공금 → 사람으로 적어요.<br>
+    <b>모임통장 말고 총무 계좌로 바로 보냈을 때</b> — 돈 옮기기 › 개인 → 총무. 공금은 그대로고, 보낸 사람이 낼 돈만 줄어요.<br>
     <b>총무 카드로 ATM 출금했을 때</b> — ATM·환전 › 누구 계좌에서 › 총무 이름.<br>
     <b>현금을 나눠주고 각자 쓰게 할 때</b> — 돈 옮기기 › 공금 → 사람 › 공금 현금 › 용돈, 받을 사람 여러 명 체크. 1인당 금액 하나로 한 번에 기록돼요. 남은 돈을 돌려받으면 사람 → 공금 › 남은 돈 반납.</p>
     <div id="appBox"><h2>앱처럼 쓰기</h2>
@@ -399,12 +400,13 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
       <p class="hint" id="xRate">통장에서 빠져나간 금액을 적으면 수수료까지 들어간 실제 환율이 나와요. 받은 엔화는 공금 현금으로 들어가요.</p>
     </div>
     <div data-for="mv">
-      <div class="seg" id="dirSeg">
+      <div class="seg" id="dirSeg" style="margin-top:12px">
         <button type="button" data-d="out" aria-pressed="true">공금 → 사람</button>
         <button type="button" data-d="in" aria-pressed="false">사람 → 공금</button>
+        <button type="button" data-d="boss" aria-pressed="false">개인 → 총무</button>
       </div>
-      <label for="mPocket">공금 쪽</label>
-      <select id="mPocket"><option value="cash">공금 현금 (엔)</option><option value="acct">모임통장 (원)</option></select>
+      <div id="mPocketBox"><label for="mPocket">공금 쪽</label>
+      <select id="mPocket"><option value="cash">공금 현금 (엔)</option><option value="acct">모임통장 (원)</option></select></div>
       <label id="mWhoL">받는 사람 (여러 명 가능)</label><div class="checks" id="mWho"></div>
       <label for="mAmt" id="mAmtL">1인당 금액</label><input id="mAmt" type="number" inputmode="numeric" placeholder="10000">
       <p class="hint" id="mHint"></p>
@@ -473,7 +475,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);backgr
 <script>
 {
 const CATS=['식비','교통','숙소','쇼핑','관광','카페·간식','기타'];
-const PURPOSE={out:['용돈 나눠주기','총무 개인돈 돌려받기','선입금 돌려주기','남은 공금 나누기','기타'],in:['추가 회비','회비','선입금 (가불)','남은 돈 반납','기타']};
+const PURPOSE={out:['용돈 나눠주기','총무 개인돈 돌려받기','선입금 돌려주기','남은 공금 나누기','기타'],in:['추가 회비','회비','선입금 (가불)','남은 돈 반납','기타'],boss:['정산금','미리 보낸 돈','기타']};
 const FUND='공금';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -500,7 +502,8 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTi
 const members=()=>trip.members?.length?trip.members:['나'];
 const boss=()=>members()[0];
 // 예전 '회비 입금' 기록은 '사람 → 모임통장'으로 읽는다
-const norm=e=>e.type==='dep'?{...e,type:'mv',dir:'in',pocket:'acct',purpose:'회비'}:e;
+// 개인 → 총무 직접 이체는 'tx'로 저장한다. 이 종류를 모르는 옛 화면이 공금에서 나간 돈으로 잘못 세지 않게 하려는 것
+const norm=e=>e.type==='dep'?{...e,type:'mv',dir:'in',pocket:'acct',purpose:'회비'}:e.type==='tx'?{...e,type:'mv',dir:'boss',pocket:'boss'}:e;
 
 function entries(){
   const m={...remote};
@@ -519,7 +522,7 @@ const places=()=>metas().filter(x=>x.id.startsWith('place-'));
 const me=()=>trip.members?.includes(myName)?myName:'';
 
 function calc(E){
-  const M=members(),per={};M.forEach(n=>per[n]={base:0,extra:0,own:0,recv:0,share:0});
+  const M=members(),per={};M.forEach(n=>per[n]={base:0,extra:0,own:0,recv:0,share:0,sent:0,got:0});
   const open=+trip.openAcct||0;M.forEach(n=>per[n].base+=open/M.length);
   const ex=E.filter(e=>e.type==='ex'),exp=E.filter(e=>e.type==='exp'),mv=E.filter(e=>e.type==='mv');
   const xj=ex.reduce((s,e)=>s+(+e.jpy||0),0),xk=ex.reduce((s,e)=>s+(+e.krw||0),0);
@@ -538,13 +541,15 @@ function calc(E){
   });
   mv.forEach(e=>{
     const v=mvKrw(e),a=+e.amt||0,p=per[e.who];
+    // 총무 계좌로 바로 보낸 돈: 공금은 그대로, 보낸 사람은 낸 돈이 늘고 총무는 받은 돈이 는다
+    if(e.dir==='boss'){const to=per[e.to]||per[boss()];if(p&&to!==p){p.sent+=v;to.got+=v}return}
     if(e.dir==='in'){
       // 회비=기존 회비, 남은 돈 반납=받은 돈에서 빼기, 나머지(추가 회비·선입금 등)=추가 회비
       if(p){if(e.purpose==='회비')p.base+=v;else if(e.purpose==='남은 돈 반납')p.recv-=v;else p.extra+=v}
       ins+=v;if(e.pocket==='cash')cash+=a;else acct+=a}
     else{if(p)p.recv+=v;outs+=v;if(e.pocket==='cash')cash-=a;else acct-=a}
   });
-  M.forEach(n=>{const p=per[n];p.paid=p.base+p.extra+p.own;p.bal=p.paid-p.recv-p.share;p.burden=Math.max(0,p.share-p.base)});
+  M.forEach(n=>{const p=per[n];p.paid=p.base+p.extra+p.own;p.bal=p.paid+p.sent-p.recv-p.got-p.share;p.burden=Math.max(0,p.share-p.base)});
   return {ex,exp,mv,xj,xk,cashRate,krwOf,mvKrw,cash,acct,total,per,M,fundSpent,ins,outs,cats,meth};
 }
 
@@ -554,7 +559,7 @@ const memoBox=s=>{const L=String(s||'').replace(/\s*(?:>{2,}|-+>)\s*/g,' → ').
 const byLine=e=>{const L=[e.by&&'적은 사람 '+e.by,e.ed&&'고친 사람 '+e.ed].filter(Boolean);return L.length?`<span class="ln">✍️ ${esc(L.join(' · '))}</span>`:''};
 function row(e,C){
   let h=row0(e,C);
-  const tone=e.type==='exp'?'spend':(e.type==='ex'&&(!e.src||e.src===FUND))||(e.type==='mv'&&e.dir!=='in'&&e.pocket!=='cash')?'bank':'';
+  const tone=e.type==='exp'?'spend':(e.type==='ex'&&(!e.src||e.src===FUND))||(e.type==='mv'&&e.dir!=='in'&&e.dir!=='boss'&&e.pocket!=='cash')?'bank':'';
   if(sel)h=h.replace('<button class="row"',`<button class="row pick" aria-pressed="${sel.has(e.id)}"`).replace(/(<button class="row pick"[^>]*>)/,'$1<span class="ck"></span>');
   if(tone)h=h.replace('class="row','class="row '+tone);
   return h;
@@ -574,6 +579,8 @@ function row0(e,C){
     return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.where||'환전')}</span><span class="a num">+${yen(e.jpy)}</span>
     <span class="m">${w}${own}<span class="tag ex">ATM·환전</span>100엔 = ₩${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}${byLine(e)}</span><span class="k num">${won(e.krw)}</span>${memo}</button>`;
   }
+  if(e.dir==='boss')return `<button class="row" data-id="${esc(e.id)}"><span class="t">${esc(e.who)} → ${esc(e.to||boss())} 계좌</span><span class="a num">${won(e.amt)}</span>
+  <span class="m">${w}<span class="tag mv">총무에게 직접</span>${esc(e.purpose||'')}${byLine(e)}</span><span class="k num"></span>${memo}</button>`;
   const pk=e.pocket==='cash'?'공금 현금':'모임통장',amt=e.pocket==='cash'?yen(e.amt):won(e.amt);
   const t=e.dir==='in'?`${esc(e.who)} → ${pk}`:`${pk} → ${esc(e.who)}`;
   return `<button class="row" data-id="${esc(e.id)}"><span class="t">${t}</span><span class="a num">${e.dir==='in'?'+':'−'}${amt}</span>
@@ -615,8 +622,9 @@ function render(){
   renderBudget(E,C);renderPlans();renderPlaces();
   $('quickBox').inert=!!sel;$('quick').innerHTML=QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
   $('meChips').innerHTML=(trip.members||[]).map(n=>`<button class="chip" type="button" data-me="${esc(n)}" aria-pressed="${n===me()}">${esc(n)}</button>`).join('')||'<p class="note">먼저 위에서 함께 가는 사람을 저장해 주세요.</p>';
-  $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무 개인 돈으로 낸 것 − 총무 몫 − 이미 돌려받은 돈</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
-  $('settleBody').innerHTML=C.M.map(n=>{const p=C.per[n];return `<tr><td><b>${esc(n)}</b>${n===B?' <span class="tag">총무</span>':''}</td><td class="num">${won(p.base)}</td><td class="num">${won(p.extra)}</td><td class="num">${won(p.own)}</td><td class="num">${won(p.recv)}</td><td class="num">${won(p.share)}</td><td class="num ${p.bal>=0?'pos':'neg'}"><b>${p.bal>=0?'+':'−'}${won(Math.abs(p.bal)).slice(1)}</b></td></tr>`}).join('');
+  $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무 개인 돈으로 낸 것 − 총무 몫 − 이미 돌려받은 돈${C.per[B].got?' − 직접 이체받은 '+won(C.per[B].got):''}</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
+  const tx=C.M.some(n=>C.per[n].sent||C.per[n].got);$('thTx').hidden=!tx;
+  $('settleBody').innerHTML=C.M.map(n=>{const p=C.per[n];return `<tr><td><b>${esc(n)}</b>${n===B?' <span class="tag">총무</span>':''}</td><td class="num">${won(p.base)}</td><td class="num">${won(p.extra)}</td><td class="num">${won(p.own)}</td><td class="num">${won(p.recv)}</td><td class="num"${tx?'':' hidden'}>${tx?(p.sent-p.got>0?'+':'')+won(p.sent-p.got):''}</td><td class="num">${won(p.share)}</td><td class="num ${p.bal>=0?'pos':'neg'}"><b>${p.bal>=0?'+':'−'}${won(Math.abs(p.bal)).slice(1)}</b></td></tr>`}).join('');
   const bm=Math.max(1,...C.M.map(n=>Math.max(C.per[n].share,C.per[n].base)));
   $('burden').innerHTML=C.M.map(n=>{const p=C.per[n],cov=Math.min(p.share,p.base);return `<div class="bar"><div><span>${esc(n)}</span><span class="num">${p.burden>0?'<b class="neg">추가 '+won(p.burden)+'</b>':'회비 안에서 해결'} · 몫 ${won(p.share)}</span></div><span class="stackbar"><i class="s2" style="width:${cov/bm*100}%"></i><i style="width:${p.burden/bm*100}%"></i></span></div>`}).join('');
   if(!C.M.includes(person))person=C.M[0];
@@ -974,9 +982,11 @@ function setType(t){type=t;document.querySelectorAll('#typeSeg button').forEach(
 function setMethod(m){method=m;document.querySelectorAll('#methodSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('cardKrw').hidden=m!=='card';payerHint()}
 function setDir(d,keepPurpose){dir=d;document.querySelectorAll('#dirSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));
   if(!keepPurpose)opts('mPurpose',PURPOSE[d],PURPOSE[d][0]);
-  $('mWhoL').textContent=d==='out'?'받는 사람 (여러 명 가능)':'넣는 사람 (여러 명 가능)';mHint()}
+  $('mPocketBox').hidden=d==='boss';document.querySelectorAll('#mWho label').forEach(l=>{const i=l.firstChild,x=d==='boss'&&i.value===(editing?.to||boss());l.hidden=x;if(x)i.checked=false});
+  $('mWhoL').textContent=d==='out'?'받는 사람 (여러 명 가능)':d==='boss'?`${editing?.to||boss()}(총무) 계좌로 보낸 사람 (여러 명 가능)`:'넣는 사람 (여러 명 가능)';mHint()}
 function payerHint(){const p=$('ePayer').value;$('payerHint').textContent=p===FUND?(method==='cash'?'공금 현금(엔)에서 빠져요.':'모임통장에서 빠져요.'):`${p}가 받을 돈에 쌓여요. 나중에 정산 탭에서 통장으로 돌려받기를 적으면 돼요.`}
-function mHint(){const k=picked('mWho').length,a=+$('mAmt').value,c=$('mPocket').value==='cash';$('mAmtL').textContent=k>1?'1인당 금액':'금액';
+function mHint(){const k=picked('mWho').length,a=+$('mAmt').value,c=$('mPocket').value==='cash';$('mAmtL').textContent=(k>1?'1인당 금액':'금액')+(dir==='boss'?' (원)':'');
+  if(dir==='boss'){$('mHint').textContent=(k&&a?`${k}명 × ${won(a)} = ${won(a*k)}. `:'')+'모임통장과 공금 현금은 그대로예요. 보낸 사람이 낼 돈과 총무가 받을 돈이 그만큼 줄어요.';return}
   $('mHint').textContent=k&&a?`${k}명 × ${c?yen(a):won(a)} = ${c?yen(a*k):won(a*k)} ${dir==='out'?'공금에서 나가요':'공금으로 들어와요'}`:dir==='out'?'나눠준 돈은 받은 사람이 쓴 돈으로 계산돼요.':'넣은 돈은 그 사람이 낸 돈으로 계산돼요.'}
 function splitHint(){
   const k=picked('eSplit').length,a=+$('eAmt').value,kr=$('eCur').value==='KRW';
@@ -995,7 +1005,7 @@ function openSheet(e,preset){
   checks('mWho','mw',M,e.who?[e.who]:[]);
   $('eDate').value=e.date||today();$('eTitle').value=e.title||'';$('eAmt').value=e.type==='exp'?e.amt||'':'';$('eCur').value=e.cur||'JPY';$('eKrw').value=e.type==='exp'&&e.krw?e.krw:'';
   $('eWhere').value=e.where||'';$('xJpy').value=e.type==='ex'?e.jpy:'';$('xKrw').value=e.type==='ex'?e.krw:'';
-  $('mPocket').value=e.pocket||'cash';$('mAmt').value=e.type==='mv'?e.amt:'';$('eMemo').value=e.memo||'';
+  $('mPocket').value=e.pocket==='acct'?'acct':'cash';$('mAmt').value=e.type==='mv'?e.amt:'';$('eMemo').value=e.memo||'';
   setType(e.type||'exp');setMethod(e.method||'cash');setDir(e.dir||'out');if(e.purpose)opts('mPurpose',[...new Set([...PURPOSE[e.dir||'out'],e.purpose])],e.purpose);xRate();mHint();splitHint();
   $('sheet').classList.add('on');
 }
@@ -1022,7 +1032,7 @@ $('form').addEventListener('submit',ev=>{
     const who=picked('mWho'),amt=+$('mAmt').value;
     if(!who.length)return toast('사람을 한 명 이상 골라 주세요');
     if(!amt)return toast('금액을 적어 주세요');
-    const common={...base,dir,pocket:$('mPocket').value,purpose:$('mPurpose').value,amt};
+    const common=dir==='boss'?{...base,type:'tx',to:editing?.to||boss(),purpose:$('mPurpose').value,amt}:{...base,dir,pocket:$('mPocket').value,purpose:$('mPurpose').value,amt};
     who.forEach((w,i)=>{const s=stamp({...common,who:w,id:i===0&&editing?editing.id:undefined});queue({op:'set',id:s.id,data:s})});  }
   closeSheet();toast('저장했어요');
 });
@@ -1133,7 +1143,9 @@ function slip(n,C){
   if(p.extra)L.push(`  · 추가 회비  ${won(p.extra)}`);
   if(p.own)L.push(`  · 직접 결제  ${won(p.own)}`);
   if(p.recv)L.push('',`■ 받은 돈 (용돈 등)  ${won(p.recv)}`);
-  L.push('',`■ 계산: 낸 돈 ${won(p.paid)}${p.recv?' − 받은 돈 '+won(p.recv):''} − 내 몫 ${won(p.share)}`,`  = ${p.bal>=0?'+':'−'}${won(Math.abs(p.bal)).slice(1)}`);
+  if(p.sent)L.push('',`■ 총무에게 직접 보낸 돈  ${won(p.sent)}`);
+  if(p.got)L.push('',`■ 일행에게 직접 받은 돈  ${won(p.got)}`);
+  L.push('',`■ 계산: 낸 돈 ${won(p.paid)}${p.sent?' + 총무에게 보낸 돈 '+won(p.sent):''}${p.recv?' − 받은 돈 '+won(p.recv):''}${p.got?' − 직접 받은 돈 '+won(p.got):''} − 내 몫 ${won(p.share)}`,`  = ${p.bal>=0?'+':'−'}${won(Math.abs(p.bal)).slice(1)}`);
   if(mine.length){L.push(line,'■ 내 몫 내역');mine.forEach(e=>L.push(`${md(e.date)} ${e.title||e.cat}  ${won(part(e))}${cnt(e)!==C.M.length+'명'?' ('+cnt(e)+')':''}`))}
   L.push(line,`공금 남은 돈: 통장 ${won(C.acct)} · 현금 ${yen(C.cash)}`);
   return L.join('\n');
@@ -1171,7 +1183,7 @@ function card(n,C){
   <div class="sc-s"><h4>계산</h4>
     ${scRow('기존 회비',won(p.base),'sub')}${p.extra?scRow('추가 회비',won(p.extra),'sub'):''}${p.own?scRow('직접 결제',won(p.own),'sub'):''}
     ${scRow('내가 낸 돈',won(p.paid))}
-    ${p.recv?scRow('받은 돈 (용돈 등)','− '+won(p.recv)):''}
+    ${p.sent?scRow('총무에게 직접 보낸 돈','+ '+won(p.sent)):''}${p.recv?scRow('받은 돈 (용돈 등)','− '+won(p.recv)):''}${p.got?scRow('일행에게 직접 받은 돈','− '+won(p.got)):''}
     ${scRow('내 몫','− '+won(p.share))}
     ${scRow(v.cls==='v-owe'?'더 낼 돈':v.cls==='v-get'?'돌려받을 돈':'정산',v.amt,'t')}
   </div>
@@ -1247,7 +1259,7 @@ $('impFile').addEventListener('change',async()=>{
   const f=$('impFile').files[0];$('impFile').value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch{}
   if(!d?.trip&&Array.isArray(d?.places))return importPlaces(d.places);
-  if(!Array.isArray(d?.trip?.members)||!Array.isArray(d.entries)||!d.entries.every(e=>/^[\w-]+$/.test(e?.id)&&['exp','ex','mv','dep'].includes(e.type)))return toast('총무 지갑 백업 파일이 아니에요');
+  if(!Array.isArray(d?.trip?.members)||!Array.isArray(d.entries)||!d.entries.every(e=>/^[\w-]+$/.test(e?.id)&&['exp','ex','mv','dep','tx'].includes(e.type)))return toast('총무 지갑 백업 파일이 아니에요');
   const pl=(Array.isArray(d.plans)?d.plans:[]).filter(p=>/^(plan|place)-[\w-]+$/.test(p?.id));
   if(!online)return toast('인터넷이 연결되면 다시 해 주세요');
   if(!confirm(`기록 ${d.entries.length}건${pl.length?`과 일정·장소 ${pl.length}개`:''}을 가져올까요? 여행 설정과 같은 기록은 백업 내용으로 바뀌어요.`))return;
