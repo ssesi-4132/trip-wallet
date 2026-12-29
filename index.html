@@ -49,7 +49,7 @@ header h1{font-size:22px;font-weight:750;margin:0;flex:1 1 130px;line-height:1.2
 .wallet::before{content:"";position:absolute;z-index:-1;inset:auto 0 0 0;height:1px;background:rgba(255,255,255,.08)}
 .wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.wtop small{flex:none}.wallet.fx::after{display:none}
 .fxm{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 210px;color:rgba(255,255,255,.78);font-size:12.5px;font-weight:600;line-height:1.35;text-align:end;border-radius:10px;-webkit-tap-highlight-color:transparent}.fxm:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.fxm svg{display:block;width:100%;height:44px;overflow:visible;margin-bottom:5px}.fxm b{color:#fff;font-weight:750}
+.fxm svg{display:block;width:100%;height:44px;overflow:visible;margin-bottom:5px}.fx-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px}.fx-top .tap{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:1px 8px;font-size:11.5px}.fxm b{color:#fff;font-weight:750}
 .fx-l{fill:none;stroke:var(--fxc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.fx-a{fill:var(--fxc);opacity:.12}.fxm{--fxc:#9dbcff;--fxs:#121317}.fxc{--fxc:var(--yen);--fxs:var(--surf)}
 .fx-m{fill:var(--acc);stroke:var(--fxs);stroke-width:2}.fx-n{fill:var(--fxs);stroke:var(--fxc);stroke-width:2.5}
 .fxc{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.fxc svg{display:block;width:100%;height:auto;overflow:visible}.fxc text{font:600 11.5px var(--f);fill:var(--mute)}.fxc line{stroke:var(--line);stroke-width:1}.fxc .cur{stroke:var(--ink);stroke-dasharray:3 3}
@@ -1165,9 +1165,9 @@ function renderFx(C){
   fxC=C;const v=fxView(C),b=$('fxMini'),on=!!v&&fxSet.on!==false;$('fxOpt').hidden=!v;$('fxShow').checked=fxSet.on!==false;
   b.hidden=!on;document.querySelector('.wallet').classList.toggle('fx',on);
   if(on){const g=fxGeo(v,210,44,6,6),s=v.score(v.mine||v.now.v);
-    b.innerHTML=`<svg viewBox="0 0 210 44" aria-hidden="true"><path class="fx-a" d="${g.area}"/><path class="fx-l" d="${g.line}"/><circle class="fx-n" cx="${g.x(v.now.t)}" cy="${g.y(v.now.v)}" r="3.5"/>${g.X.map(x=>`<circle class="fx-m" cx="${g.x(x.t)}" cy="${g.y(x.r)}" r="5.5"/>`).join('')}</svg>`
-      +(v.mine?`${fxName()} 환전 점수 <b class="num">${s}점</b> ›`:`엔화 <b class="num">${won1(v.now.v)}</b> · ${fxWord(s)} ›`);
-    b.setAttribute('aria-label','엔화 환율 차트 자세히 보기')}
+    b.innerHTML=`<span class="fx-top"><span>[${fxName()}]</span><span class="tap">클릭 ›</span></span><svg viewBox="0 0 210 44" aria-hidden="true"><path class="fx-a" d="${g.area}"/><path class="fx-l" d="${g.line}"/><circle class="fx-n" cx="${g.x(v.now.t)}" cy="${g.y(v.now.v)}" r="3.5"/>${g.X.map(x=>`<circle class="fx-m" cx="${g.x(x.t)}" cy="${g.y(x.r)}" r="5.5"/>`).join('')}</svg>`
+      +(v.mine?`환전 점수 <b class="num">${s}점</b>`:`엔화 <b class="num">${won1(v.now.v)}</b> · ${fxWord(s)}`);
+    b.setAttribute('aria-label',`${fxName()} 엔화 환율 차트 자세히 보기`)}
   if($('fxSheet').classList.contains('on'))fxDetail(v)}
 function fxDetail(v){
   if(!v)return;const N=fxName(),one=fxNew&&v.X.find(x=>x.e.id===fxNew),m=one?one.r:v.mine,jpy=one?+one.e.jpy:v.jpy,krw=one?+one.e.krw:v.krw,ref=d=>fx.d.findLast?.(p=>p[0]<=(d||''))?.[1],s=v.score(m||v.now.v),W=340,H=190,g=fxGeo(v,W,H,8,26),dt=d=>d.slice(2).replace(/-/g,'.'),save=(v.avg*jpy/100)-krw,top=(v.hi.v*jpy/100)-krw,pos=r=>100-v.score(r);
