@@ -51,6 +51,9 @@ header h1{font-size:22px;font-weight:750;margin:0;flex:1 1 130px;line-height:1.2
 .fxm{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 210px;color:rgba(255,255,255,.78);font-size:12.5px;font-weight:600;line-height:1.35;text-align:end;border-radius:10px;-webkit-tap-highlight-color:transparent}.fxm:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .fxm svg{display:block;width:100%;height:44px;overflow:visible;margin-bottom:5px}.fx-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px}.fx-top .tap{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:1px 8px;font-size:11.5px}.fxm b{color:#fff;font-weight:750}
 .fx-l{fill:none;stroke:var(--fxc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.fx-a{fill:var(--fxc);opacity:.12}.fxm{--fxc:#9dbcff;--fxs:#121317}.fxc{--fxc:var(--yen);--fxs:var(--surf)}
+:root{--past:light-dark(#0b8f7a,#2fc4a8)}.fx-o1{fill:var(--past);stroke:var(--fxs);stroke-width:2}.fxc text.fx-on{font:800 10.5px var(--f);fill:var(--surf);text-anchor:middle}
+.fx-b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--past);color:var(--surf);font-size:12px;font-weight:800;margin-right:7px;vertical-align:1px}.fx-g i.o{background:var(--past)}
+#pastList .fx-r{width:100%;box-sizing:border-box;min-height:52px;align-content:center;font-family:var(--f);color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);text-align:start;cursor:pointer}#pastList .fx-r:last-child{border:0}.ro #pastList .fx-r{cursor:default}#pastCnt{font-size:14px;color:var(--mute);font-weight:600}
 .fx-m{fill:var(--acc);stroke:var(--fxs);stroke-width:2}.fx-n{fill:var(--fxs);stroke:var(--fxc);stroke-width:2.5}
 .fxc{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.fxc svg{display:block;width:100%;height:auto;overflow:visible}.fxc text{font:600 11.5px var(--f);fill:var(--mute)}.fxc line{stroke:var(--line);stroke-width:1}.fxc .cur{stroke:var(--ink);stroke-dasharray:3 3}
 .fx-t{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--surf);font-size:12.5px;font-weight:650;border-radius:9px;padding:4px 9px;white-space:nowrap;pointer-events:none}
@@ -360,6 +363,10 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
       <p class="hint">그동안 모아 둔 회비예요. 모임통장 잔액의 시작 금액이 되고, 정산에서는 일행이 똑같이 낸 '기존 회비'로 계산해요.</p>
       <div class="btns owner"><button class="btn p" type="submit">설정 저장</button></div>
     </form>
+    <h2>예전 환전 기록 <small class="num" id="pastCnt"></small></h2>
+    <p class="note">예전에 일본 갈 때 환전한 날짜와 환율을 적어 두면, 첫 화면의 엔화 차트를 눌렀을 때 이번 환전과 비교해 줘요. 정산에는 들어가지 않아요.</p>
+    <div class="box" id="pastList"></div>
+    <div class="btns owner"><button class="btn" id="pastAdd" type="button">+ 예전 환전 추가</button></div>
     <h2>이 휴대폰은 누구 거예요?</h2>
     <p class="note">기록에 적은 사람 이름이 남고, 하루 예산이 이 사람 몫으로 보여요.</p>
     <div class="who" id="meChips"></div>
@@ -472,6 +479,13 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
 <div class="sheet" id="fxSheet" role="dialog" aria-modal="true" aria-labelledby="fxTitle"><div class="panel">
   <h3><span id="fxTitle">엔화 환율</span><button type="button" class="x" id="fxClose" aria-label="닫기">×</button></h3>
   <div id="fxBody"></div></div></div>
+<div class="sheet" id="hSheet" role="dialog" aria-modal="true" aria-labelledby="hTitle"><form class="panel" id="hForm" novalidate>
+  <h3><span id="hTitle">예전 환전</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
+  <label for="hDate">환전한 날</label><input id="hDate" type="date">
+  <label for="hRate">그때 환율 — 100엔에 몇 원</label><input id="hRate" type="number" step="0.01" inputmode="decimal" placeholder="예: 905.32">
+  <p class="hint" id="hHint"></p><button class="btn" id="hUse" type="button" style="margin-top:8px" hidden></button>
+  <label for="hName">어떤 여행이었나요 (안 적어도 돼요)</label><input id="hName" maxlength="20" placeholder="예: 오사카 여행">
+  <div class="btns"><button class="btn" id="hDel" type="button" hidden>삭제</button><button class="btn p" type="submit">저장</button></div></form></div>
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fTitle2"><div class="panel">
   <h3><span id="fTitle2">✈️ 출발기 정보</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
   <div id="fView"><dl id="fRows"></dl><p class="note" id="fNone">아직 적은 정보가 없어요.</p><div class="btns owner"><button class="btn" id="fEdit" type="button">고치기</button></div></div>
@@ -660,7 +674,7 @@ function render(){
     $('list').innerHTML=h;
   }
 
-  renderFx(C);renderBudget(E,C);renderPlans();renderPlaces();
+  renderPast();renderFx(C);renderBudget(E,C);renderPlans();renderPlaces();
   $('quickBox').inert=!!sel;$('quick').innerHTML=QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
   $('meChips').innerHTML=(trip.members||[]).map(n=>`<button class="chip" type="button" data-me="${esc(n)}" aria-pressed="${n===me()}">${esc(n)}</button>`).join('')||'<p class="note">먼저 위에서 함께 가는 사람을 저장해 주세요.</p>';
   $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무가 낸 돈(회비 + 개인 결제) − 총무 몫 − 이미 돌려받은 돈${C.per[B].got?' − 직접 이체받은 '+won(C.per[B].got):''}. 아직 안 쓴 회비도 들어 있어요.</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
@@ -788,8 +802,8 @@ $('pForm').addEventListener('submit',e=>{e.preventDefault();const title=$('pName
   $('pSheet').classList.remove('on');toast('일정을 저장했어요')});
 $('pDel').addEventListener('click',()=>{const b=$('pDel');if(!planEd)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';return}
   queue({op:'del',c:'meta',id:planEd.id});$('pSheet').classList.remove('on');toast('일정을 삭제했어요')});
-['meSheet','qSheet','pSheet','sSheet','fSheet','lSheet','bSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
-addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','sSheet','fSheet','lSheet','bSheet'].forEach(i=>$(i).classList.remove('on'))});
+['meSheet','qSheet','pSheet','sSheet','fSheet','lSheet','bSheet','hSheet'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target.id===i||e.target.closest('[data-close]'))$(i).classList.remove('on')}));
+addEventListener('keydown',e=>{if(e.key==='Escape')['meSheet','qSheet','pSheet','sSheet','fSheet','lSheet','bSheet','hSheet'].forEach(i=>$(i).classList.remove('on'))});
 
 /* ---------- 저장한 장소 ----------
    주소 → 좌표는 저장할 때 한 번만 찾아 장소에 함께 적어 둔다 (Nominatim/OpenStreetMap, 키 없음).
@@ -1134,7 +1148,7 @@ $('oweBox').addEventListener('click',e=>{if(e.target.id!=='payBack')return;const
    받은 값은 휴대폰에 보관해서 인터넷이 없어도 보인다. fx.d = [[날짜, 100엔당 원], …] */
 let fx=store.get('tw.fx',null),fxC=null,fxBusy=null,fxNew=null;
 const fxSet=store.get('tw.fxset',{y:1,on:true}),FXP=[[.25,'3개월'],[1,'1년'],[2,'2년'],[3,'3년'],[5,'5년'],[10,'10년']],DAY=864e5;
-const fxName=()=>FXP.find(p=>p[0]===fxSet.y)?.[1]||'1년',won1=n=>'₩'+n.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fxName=()=>FXP.find(p=>p[0]===fxSet.y)?.[1]||'1년',won1=n=>'₩'+n.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fxSave=()=>{store.set('tw.fxset',fxSet);render()};
 // now=true: 환전을 막 적었을 때. 3시간을 기다리지 않고 새로 받는다
 function loadFx(now){return fxBusy||(fx&&Date.now()-fx.at<(now?6e4:3*36e5)?Promise.resolve():fxBusy=getFx().finally(()=>{fxBusy=null}))}
@@ -1154,13 +1168,14 @@ function fxView(C){
   const hi=P.reduce((a,p)=>p.v>a.v?p:a),lo=P.reduce((a,p)=>p.v<a.v?p:a),avg=P.reduce((a,p)=>a+p.v,0)/P.length;
   const score=r=>Math.round(Math.min(1,Math.max(0,(hi.v-r)/((hi.v-lo.v)||1)))*100);
   const X=C.ex.filter(e=>e.jpy>0&&e.krw>0).map(e=>({e,r:e.krw/e.jpy*100,t:Math.min(end,Date.parse(e.date)||end)})),jpy=X.reduce((a,x)=>a+ +x.e.jpy,0),krw=X.reduce((a,x)=>a+ +x.e.krw,0);
-  return {P,hi,lo,avg,score,X,jpy,krw,mine:jpy?krw/jpy*100:0,now:P.at(-1),from:P[0].t,end}}
+  const O=pasts().map((p,i)=>({...p,i:i+1,r:p.r,t:Date.parse(p.d)}));
+  return {O,P,hi,lo,avg,score,X,jpy,krw,mine:jpy?krw/jpy*100:0,now:P.at(-1),from:P[0].t,end}}
 const fxWord=s=>s>=80?'아주 싼 편':s>=60?'싼 편':s>=40?'중간쯤':s>=20?'비싼 편':'아주 비싼 편';
 function fxGeo(v,w,h,px,py){
-  const X=v.X.filter(x=>x.t>=v.from),vs=[v.hi.v,v.lo.v,...X.map(x=>x.r)],a=Math.min(...vs),b=Math.max(...vs)-a||1;
+  const X=v.X.filter(x=>x.t>=v.from),O=h>60?v.O.filter(x=>x.t>=v.from):[],vs=[v.hi.v,v.lo.v,...X.map(x=>x.r),...O.map(x=>x.r)],a=Math.min(...vs),b=Math.max(...vs)-a||1;
   const x=t=>px+(t-v.from)/((v.end-v.from)||1)*(w-2*px),y=r=>h-py-(r-a)/b*(h-2*py),n=Math.max(1,Math.floor(v.P.length/(w/1.5)));
   const L=v.P.filter((p,i)=>i%n===0||p===v.hi||p===v.lo||p===v.now).map(p=>x(p.t).toFixed(1)+' '+y(p.v).toFixed(1));
-  return {x,y,X,line:'M'+L.join('L'),area:`M${x(v.from).toFixed(1)} ${h}L${L.join('L')}L${x(v.now.t).toFixed(1)} ${h}Z`}}
+  return {x,y,X,O,line:'M'+L.join('L'),area:`M${x(v.from).toFixed(1)} ${h}L${L.join('L')}L${x(v.now.t).toFixed(1)} ${h}Z`}}
 function renderFx(C){
   fxC=C;const v=fxView(C),b=$('fxMini'),on=!!v&&fxSet.on!==false;$('fxOpt').hidden=!v;$('fxShow').checked=fxSet.on!==false;
   b.hidden=!on;document.querySelector('.wallet').classList.toggle('fx',on);
@@ -1169,21 +1184,47 @@ function renderFx(C){
       +(v.mine?`환전 점수 <b class="num">${s}점</b>`:`엔화 <b class="num">${won1(v.now.v)}</b> · ${fxWord(s)}`);
     b.setAttribute('aria-label',`${fxName()} 엔화 환율 차트 자세히 보기`)}
   if($('fxSheet').classList.contains('on'))fxDetail(v)}
+// 예전 환전: 여행 설정 문서에 [{id,d:날짜,r:100엔당 원,n:이름}]으로 최대 5개
+const PAST=5,pasts=()=>(Array.isArray(trip.past)?trip.past:[]).filter(p=>p&&p.r>0&&/^\d{4}-\d\d-\d\d$/.test(p.d)).slice(0,PAST).sort((a,b)=>a.d<b.d?-1:1),ymd=d=>d.replace(/-/g,'.');
+function pastCompare(v,g,m){
+  if(!v.O.length)return `<p class="note">예전에 환전한 기록도 비교할 수 있어요. 설정 › 예전 환전 기록에 적어 보세요.</p>`;
+  const now=m||v.now.v,hid=v.O.length-g.O.length,need=hid?FXP.find(([y])=>{const s=new Date(v.end);s.setMonth(s.getMonth()-y*12);return +s<=v.O[0].t}):null;
+  return `<h4>예전 환전과 비교</h4><p class="note">${m?'내 환전':'최근 환율'} ${won1(now)}과 견줘 봤어요. (100엔 기준)</p>${v.O.map(o=>{const d=Math.round((o.r-now)*100)/100;
+    return `<div class="fx-r"><span><i class="fx-b" style="font-style:normal">${o.i}</i>${esc(o.n||'예전 환전')}</span><b class="num">${won1(o.r)}</b><small class="num">${ymd(o.d)}</small><small class="num">${d?`${m?'이번이':'지금이'} ${won1(Math.abs(d))} ${d>0?'싸요':'비싸요'}`:'똑같아요'}</small></div>`}).join('')}
+    ${hid?`<p class="note">${fxName()}보다 오래된 ${hid}건은 차트에 안 보여요.${need?` <button class="chip" type="button" data-y="${need[0]}">${need[1]}으로 모두 보기</button>`:' 차트는 10년까지만 보여요.'}</p>`:''}`}
+let pastEd=null;
+function renderPast(){const L=pasts();$('pastCnt').textContent=`${L.length}/${PAST}`;$('pastAdd').disabled=L.length>=PAST;$('pastAdd').textContent=L.length>=PAST?'5개까지 적을 수 있어요':'+ 예전 환전 추가';
+  $('pastList').innerHTML=L.map((p,i)=>`<button type="button" class="fx-r" data-id="${esc(p.id)}"><span><i class="fx-b" style="font-style:normal">${i+1}</i>${esc(p.n||'예전 환전')}</span><b class="num">${won1(p.r)}</b><small class="num">${ymd(p.d)}</small><small>100엔당</small></button>`).join('')||'<p class="note">아직 적은 기록이 없어요.</p>'}
+function openPast(p){if(readOnly)return;pastEd=p||null;$('hTitle').textContent=p?'예전 환전 고치기':'예전 환전 추가';$('hDate').max=today();$('hDate').value=p?.d||'';$('hRate').value=p?.r||'';$('hName').value=p?.n||'';$('hDel').hidden=!p;pastHint();$('hSheet').classList.add('on')}
+// 환율이 기억 안 날 때: 그날의 기준 환율을 알려 준다
+function pastHint(){const d=$('hDate').value,L=fx?.d||[],r=d&&L.length&&d>=L[0][0]?L.filter(p=>p[0]<=d).at(-1)?.[1]:0;
+  $('hHint').textContent=r?`그날 기준 환율은 ${won1(r)}이에요. 실제로 환전한 값은 수수료 때문에 조금 달라요.`:'영수증이나 환전 앱에서 100엔 기준 환율을 보고 적어 주세요.';$('hUse').hidden=!r;$('hUse').textContent='기억이 안 나요, 그날 환율 넣기';$('hUse').dataset.r=r||''}
+async function savePast(L,msg){if(!db||!online)return toast('인터넷이 연결되면 다시 저장해 주세요');const t={...trip,past:L};
+  try{await db.set('meta/trip',t);trip=t;store.set(K('trip'),t);$('hSheet').classList.remove('on');render();toast(msg)}catch{toast('저장하지 못했어요. 비밀번호를 다시 넣어 주세요')}}
+$('pastAdd').addEventListener('click',()=>openPast());$('pastList').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openPast(pasts().find(p=>p.id===b.dataset.id))});
+$('hDate').addEventListener('input',pastHint);$('hUse').addEventListener('click',()=>{$('hRate').value=$('hUse').dataset.r});
+$('hDel').addEventListener('click',()=>{if(pastEd&&confirm('이 예전 환전 기록을 지울까요?'))savePast(pasts().filter(p=>p.id!==pastEd.id),'삭제했어요')});
+$('hForm').addEventListener('submit',e=>{e.preventDefault();const d=$('hDate').value,r=Math.round(+$('hRate').value*100)/100;
+  if(!d)return toast('환전한 날을 골라 주세요');if(d>today())return toast('오늘보다 뒤의 날짜예요');
+  if(!(r>=300&&r<=3000))return toast(r>0&&r<30?'100엔 기준으로 적어 주세요. 예: 9.05 → 905':'100엔에 몇 원이었는지 다시 확인해 주세요');
+  const L=pasts().filter(p=>p.id!==pastEd?.id);if(L.length>=PAST)return toast('5개까지 적을 수 있어요');
+  savePast([...L,{id:pastEd?.id||newId(),d,r,n:$('hName').value.trim()}],'저장했어요')});
 function fxDetail(v){
   if(!v)return;const N=fxName(),one=fxNew&&v.X.find(x=>x.e.id===fxNew),m=one?one.r:v.mine,jpy=one?+one.e.jpy:v.jpy,krw=one?+one.e.krw:v.krw,ref=d=>fx.d.findLast?.(p=>p[0]<=(d||''))?.[1],s=v.score(m||v.now.v),W=340,H=190,g=fxGeo(v,W,H,8,26),dt=d=>d.slice(2).replace(/-/g,'.'),save=(v.avg*jpy/100)-krw,top=(v.hi.v*jpy/100)-krw,pos=r=>100-v.score(r);
-  const lab=(p,t,up)=>{const x=g.x(p.t);return `<text x="${Math.min(W-2,Math.max(2,x))}" y="${g.y(p.v)+(up?-9:18)}" text-anchor="${x<60?'start':x>W-60?'end':'middle'}">${t} ${p.v.toFixed(1)}</text>`};
+  const lab=(p,t,up)=>{const x=g.x(p.t);return `<text x="${Math.min(W-2,Math.max(2,x))}" y="${g.y(p.v)+(up?-9:18)}" text-anchor="${x<60?'start':x>W-60?'end':'middle'}">${t} ${p.v.toFixed(2)}</text>`};
   $('fxBody').innerHTML=(m?`<p class="fx-h">${one?'이번 환전은 ':''}${N} 평균보다 ${Math.round(save)?`<em class="num ${save<0?'bad':''}">${won(Math.abs(save))}</em> ${save<0?'비싸게':'싸게'}`:'거의 똑같이'} 바꿨어요</p>
     <p class="note">환전 점수 <b>${s}점</b> · 100점은 ${N} 동안 가장 쌀 때, 0점은 가장 비쌀 때예요.${top>0?` 가장 비쌀 때보다는 ${won(top)} 아꼈어요.`:''}</p>`
     :`<p class="fx-h">지금 엔화는 ${N} 중 ${fxWord(s)}이에요</p><p class="note">환전을 기록하면 내가 얼마나 싸게 바꿨는지 점수로 알려줘요.</p>`)
    +`<div class="fx-p"><i class="now" style="left:${pos(v.now.v)}%"></i>${m?`<i style="left:${pos(m)}%"></i>`:''}<span style="left:${pos(m||v.now.v)}%;--x:${pos(m||v.now.v)}">${m?'내 환전':'최근 환율'} ${won1(m||v.now.v)}</span></div>
     <div class="fx-e num"><span>가장 쌀 때 ${won1(v.lo.v)}</span><span>가장 비쌀 때 ${won1(v.hi.v)}</span></div>
     <div class="seg" id="fxSeg">${FXP.map(([y,n])=>`<button type="button" data-y="${y}" aria-pressed="${y===fxSet.y}">${n}</button>`).join('')}</div>
-    <div class="fxc num" id="fxChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${N} 엔화 환율 차트. 최저 ${v.lo.v.toFixed(1)}원, 최고 ${v.hi.v.toFixed(1)}원"><line x1="8" x2="${W-8}" y1="${g.y(v.avg)}" y2="${g.y(v.avg)}" stroke-dasharray="4 4"/><path class="fx-a" d="${g.area}"/><path class="fx-l" d="${g.line}"/>
-      ${lab(v.hi,'최고',1)}${lab(v.lo,'최저')}<circle class="fx-n" cx="${g.x(v.now.t)}" cy="${g.y(v.now.v)}" r="4"/>${g.X.map(x=>`<circle class="fx-m" cx="${g.x(x.t)}" cy="${g.y(x.r)}" r="6.5"/>`).join('')}<line class="cur" id="fxCur" y1="20" y2="${H}" visibility="hidden"/></svg><div class="fx-t" id="fxTip" hidden></div></div>
+    <div class="fxc num" id="fxChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${N} 엔화 환율 차트. 최저 ${v.lo.v.toFixed(2)}원, 최고 ${v.hi.v.toFixed(2)}원"><line x1="8" x2="${W-8}" y1="${g.y(v.avg)}" y2="${g.y(v.avg)}" stroke-dasharray="4 4"/><path class="fx-a" d="${g.area}"/><path class="fx-l" d="${g.line}"/>
+      ${lab(v.hi,'최고',1)}${lab(v.lo,'최저')}<circle class="fx-n" cx="${g.x(v.now.t)}" cy="${g.y(v.now.v)}" r="4"/>${g.O.map(o=>`<circle class="fx-o1" cx="${g.x(o.t)}" cy="${g.y(o.r)}" r="9"/><text class="fx-on" x="${g.x(o.t)}" y="${g.y(o.r)+3.8}">${o.i}</text>`).join('')}${g.X.map(x=>`<circle class="fx-m" cx="${g.x(x.t)}" cy="${g.y(x.r)}" r="6.5"/>`).join('')}<line class="cur" id="fxCur" y1="20" y2="${H}" visibility="hidden"/></svg><div class="fx-t" id="fxTip" hidden></div></div>
     <div class="fx-e num"><span>${dt(v.P[0].d)}</span><span>${dt(v.now.d)}</span></div>
-    <div class="fx-g"><span><i class="l"></i>엔화 환율</span>${g.X.length?'<span><i></i>내가 바꾼 날</span>':''}<span>점선은 평균</span><span>차트를 문지르면 그날 환율이 나와요</span></div>
+    <div class="fx-g"><span><i class="l"></i>엔화 환율</span>${g.X.length?'<span><i></i>내가 바꾼 날</span>':''}${g.O.length?'<span><i class="o"></i>예전 환전</span>':''}<span>점선은 평균</span><span>차트를 문지르면 그날 환율이 나와요</span></div>
     ${v.X.length>g.X.length?`<p class="note">${N}보다 오래된 환전 ${v.X.length-g.X.length}건은 차트에 안 보여요. 기간을 늘려 보세요.</p>`:''}
     ${v.X.length?`<h4>내 환전 ${v.X.length}건</h4>${v.X.map(x=>`<div class="fx-r"><span>${esc(md(x.e.date))} ${esc(x.e.where||'환전')}</span><b class="num">${won1(x.r)}</b><small class="num"><span class="yen">${yen(x.e.jpy)}</span> · ${won(x.e.krw)}${ref(x.e.date)?` · 그날 기준 ${won1(ref(x.e.date))}`:''}</small><small>${v.score(x.r)}점</small></div>`).join('')}`:''}
+    ${pastCompare(v,g,m)}
     <h4>${N} 환율 (100엔)</h4>${[['최근 환율',v.now.v,v.now.d],['평균',v.avg,''],['가장 비쌀 때',v.hi.v,v.hi.d],['가장 쌀 때',v.lo.v,v.lo.d]].map(([a,b,d])=>`<div class="fx-r"><span>${a} <small>${d?dt(d):''}</small></span><b class="num">${won1(b)}</b></div>`).join('')}
     <label class="fx-o"><input type="checkbox" id="fxShow2"${fxSet.on!==false?' checked':''}>첫 화면에 차트 보기</label>
     <p class="note">중앙은행 기준 환율이고, 평일에 하루 한 번 바뀌어요. 내 환전에는 은행 수수료가 들어 있어서 같은 날 환율보다 조금 비싼 게 보통이에요. 과거 기록일 뿐, 앞으로 오를지 내릴지는 알 수 없어요. (자료: frankfurter.dev)</p>`;
