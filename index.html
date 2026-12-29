@@ -306,11 +306,8 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
     <div class="btns"><button class="btn p" id="fullBtn" type="button">크게 보기 (스크린샷용)</button><button class="btn" id="copySlip" type="button">글로 복사</button></div>
     <div class="who" id="whoChips" hidden></div>
     <div id="personView" hidden></div>
-    <h2>누가 얼마를 받고, 더 내야 하나</h2>
-    <p class="note">기존 회비 + 추가 회비 + 개인 결제 − 받은 돈(용돈·돌려받은 돈) − 자기 몫. 총무 계좌로 바로 보낸 돈은 보낸 사람에게 더하고 총무에게서 빼요. <span class="pos">+</span>는 돌려받을 돈, <span class="neg">−</span>는 더 내야 할 돈이에요.</p>
-    <div class="box"><table class="stack"><thead><tr><th>이름</th><th>기존 회비</th><th>추가 회비</th><th>개인 결제</th><th>받은 돈</th><th id="thTx" hidden>총무 이체</th><th>몫</th><th>정산</th></tr></thead><tbody id="settleBody"></tbody></table></div>
     <h2>회비 말고 더 든 돈</h2>
-    <p class="note">여행비에서 기존 회비를 뺀 돈이에요. 이미 쓴 돈이라 지금 보낼 돈과는 달라요. 나중에 낸 추가 회비는 여기서 빼지 않고, 위의 정산 금액에 들어가요.</p>
+    <p class="note">여행비에서 기존 회비를 뺀 돈이에요. 이미 쓴 돈이라 지금 보낼 돈과는 달라요. 나중에 낸 추가 회비는 여기서 빼지 않고, 개인별 정산서의 정산 금액에 들어가요.</p>
     <div class="box" id="burden"></div>
     <h2>공금은 어디에 있나</h2>
     <div class="pockets" id="pockets"></div>
@@ -321,6 +318,9 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
     <div class="box" id="methods"></div>
     <h2>환전·ATM 기록</h2>
     <div class="box scroll" id="exList"></div>
+    <h2>누가 얼마를 받고, 더 내야 하나</h2>
+    <p class="note">기존 회비 + 추가 회비 + 개인 결제 − 받은 돈(용돈·돌려받은 돈) − 자기 몫. 총무 계좌로 바로 보낸 돈은 보낸 사람에게 더하고 총무에게서 빼요. <span class="pos">+</span>는 돌려받을 돈, <span class="neg">−</span>는 더 내야 할 돈이에요.</p>
+    <div class="box"><table class="stack"><thead><tr><th>이름</th><th>기존 회비</th><th>추가 회비</th><th>개인 결제</th><th>받은 돈</th><th id="thTx" hidden>총무 이체</th><th>몫</th><th>정산</th></tr></thead><tbody id="settleBody"></tbody></table></div>
   </section>
   <section id="v-setup" hidden>
     <button class="menu" type="button" data-v="place"><span><b>📍 저장한 장소</b><small id="placeCnt"></small></span><span aria-hidden="true">›</span></button>
