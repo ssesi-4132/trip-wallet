@@ -47,6 +47,19 @@ header h1{font-size:22px;font-weight:750;margin:0;flex:1 1 130px;line-height:1.2
 .wallet{position:relative;overflow:hidden;background:var(--card);color:#fff;border-radius:26px;padding:22px 22px 20px;min-height:208px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
 .wallet::after{content:"";position:absolute;z-index:-1;width:46px;height:46px;border-radius:50%;background:var(--acc);right:22px;top:20px;box-shadow:0 0 0 10px rgba(240,74,36,.16)}
 .wallet::before{content:"";position:absolute;z-index:-1;inset:auto 0 0 0;height:1px;background:rgba(255,255,255,.08)}
+.wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.wtop small{flex:none}.wallet.fx::after{display:none}
+.fxm{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 210px;color:rgba(255,255,255,.78);font-size:12.5px;font-weight:600;line-height:1.35;text-align:end;border-radius:10px;-webkit-tap-highlight-color:transparent}.fxm:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.fxm svg{display:block;width:100%;height:44px;overflow:visible;margin-bottom:5px}.fxm b{color:#fff;font-weight:750}
+.fx-l{fill:none;stroke:var(--fxc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.fx-a{fill:var(--fxc);opacity:.12}.fxm{--fxc:#9dbcff;--fxs:#121317}.fxc{--fxc:var(--yen);--fxs:var(--surf)}
+.fx-m{fill:var(--acc);stroke:var(--fxs);stroke-width:2}.fx-n{fill:var(--fxs);stroke:var(--fxc);stroke-width:2.5}
+.fxc{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.fxc svg{display:block;width:100%;height:auto;overflow:visible}.fxc text{font:600 11.5px var(--f);fill:var(--mute)}.fxc line{stroke:var(--line);stroke-width:1}.fxc .cur{stroke:var(--ink);stroke-dasharray:3 3}
+.fx-t{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--surf);font-size:12.5px;font-weight:650;border-radius:9px;padding:4px 9px;white-space:nowrap;pointer-events:none}
+.fx-h{font-size:21px;font-weight:800;letter-spacing:-.035em;line-height:1.35;margin:0 0 4px}.fx-h em{font-style:normal;color:var(--ok)}.fx-h em.bad{color:var(--acc-ink)}
+.fx-p{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ok),var(--sunk) 50%,var(--acc));margin:44px 0 8px}.fx-p i{position:absolute;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--acc);border:3px solid var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.3)}.fx-p i.now{background:var(--yen)}
+.fx-p span{position:absolute;bottom:20px;font-size:12.5px;font-weight:750;white-space:nowrap;transform:translateX(calc(var(--x)*-1%))}.fx-e{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:600}
+.fx-g{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);font-weight:600;margin:8px 0 4px}.fx-g i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:5px}.fx-g i.l{height:3px;border-radius:2px;width:14px;vertical-align:3px;background:var(--yen)}
+.fx-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.fx-r:last-child{border:0}.fx-r b{text-align:end;font-weight:700}.fx-r small{color:var(--mute);font-size:13px}.fx-r small+small{text-align:end}
+.fx-o{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;font-weight:600}.fx-o input{width:22px;height:22px;accent-color:var(--acc)}#fxSheet h4{font-size:15px;margin:18px 0 2px}#fxSeg{margin:14px 0 12px}#fxSeg button{font-size:14px;padding:10px 0}
 .wallet small{font-size:14px;font-weight:600;color:rgba(255,255,255,.72)}
 .big{font-size:clamp(46px,13vw,68px);line-height:1;font-weight:800;margin:8px 0 0;letter-spacing:-.045em}
 .wfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
@@ -265,7 +278,7 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
 <div class="wrap"><header><h1 id="tripName">여행 총무 지갑</h1><button class="lockBtn" id="lockBtn" type="button" hidden>🔒 적기</button><div class="tools"><span class="pill" id="sync">불러오는 중</span><button class="gear" type="button" data-v="setup" aria-pressed="false">⚙️ 설정</button><small id="ver" hidden></small></div></header>
 <div class="hero">
   <div class="wallet">
-    <div><small>공금 현금</small><div class="big num yen" id="cash">¥0</div></div>
+    <div><div class="wtop"><small>공금 현금</small><button class="fxm" id="fxMini" type="button" hidden></button></div><div class="big num yen" id="cash">¥0</div></div>
     <div class="wfoot">
       <div><span>모임통장</span><b class="num" id="acct">₩0</b></div>
       <div class="r"><span>내 환율 · 100엔</span><b class="num" id="sRate">–</b></div>
@@ -362,6 +375,7 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
     <b>모임통장 말고 총무 계좌로 바로 보냈을 때</b> — 돈 옮기기 › 개인 → 총무. 공금은 그대로고, 보낸 사람이 낼 돈만 줄어요.<br>
     <b>총무 카드로 ATM 출금했을 때</b> — ATM·환전 › 누구 계좌에서 › 총무 이름.<br>
     <b>현금을 나눠주고 각자 쓰게 할 때</b> — 돈 옮기기 › 공금 → 사람 › 공금 현금 › 용돈, 받을 사람 여러 명 체크. 1인당 금액 하나로 한 번에 기록돼요. 남은 돈을 돌려받으면 사람 → 공금 › 남은 돈 반납.</p>
+    <label class="fx-o box" style="padding:0 16px" id="fxOpt" hidden><input type="checkbox" id="fxShow">첫 화면에 엔화 차트 보기</label>
     <div id="appBox"><h2>앱처럼 쓰기</h2>
     <p class="note" id="appHow"></p>
     <div class="btns"><button class="btn p" id="installBtn" type="button" hidden>홈 화면에 설치</button></div></div>
@@ -388,7 +402,7 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
     </div>
     <div class="two"><div><label for="eDate">날짜</label><input id="eDate" type="date"></div>
       <div data-for="exp"><label for="eCat">분류</label><select id="eCat"></select></div>
-      <div data-for="ex"><label for="eWhere">어디서</label><input id="eWhere" placeholder="세븐은행 ATM"></div>
+      <div data-for="ex"><label for="eWhere">어디서</label><input id="eWhere" placeholder="트래블월렛, 세븐은행 ATM"></div>
       <div data-for="mv"><label for="mPurpose">무슨 돈</label><select id="mPurpose"></select></div>
     </div>
     <div data-for="exp">
@@ -455,6 +469,9 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
   <form id="sAlt" hidden><label for="sAltIn">이 이름으로 못 찾았어요. 영어나 현지 이름을 넣어 보세요</label><div style="display:flex;gap:8px"><input id="sAltIn" autocomplete="off"><button class="btn" type="submit" style="flex:0 0 auto;min-height:50px;padding:10px 18px">찾기</button></div></form>
   <div id="sPick" hidden><label>어떤 순서로 볼까요?</label><div class="filters" id="sSort"></div><label>얼마나 가까운 곳?</label><div class="filters" id="sRad"></div><label>종류</label><div class="filters" id="sCats"></div></div>
   <p class="note" id="sMsg" role="status"></p><div id="sList"></div></div></div>
+<div class="sheet" id="fxSheet" role="dialog" aria-modal="true" aria-labelledby="fxTitle"><div class="panel">
+  <h3><span id="fxTitle">엔화 환율</span><button type="button" class="x" id="fxClose" aria-label="닫기">×</button></h3>
+  <div id="fxBody"></div></div></div>
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fTitle2"><div class="panel">
   <h3><span id="fTitle2">✈️ 출발기 정보</span><button type="button" class="x" data-close aria-label="닫기">×</button></h3>
   <div id="fView"><dl id="fRows"></dl><p class="note" id="fNone">아직 적은 정보가 없어요.</p><div class="btns owner"><button class="btn" id="fEdit" type="button">고치기</button></div></div>
@@ -643,7 +660,7 @@ function render(){
     $('list').innerHTML=h;
   }
 
-  renderBudget(E,C);renderPlans();renderPlaces();
+  renderFx(C);renderBudget(E,C);renderPlans();renderPlaces();
   $('quickBox').inert=!!sel;$('quick').innerHTML=QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
   $('meChips').innerHTML=(trip.members||[]).map(n=>`<button class="chip" type="button" data-me="${esc(n)}" aria-pressed="${n===me()}">${esc(n)}</button>`).join('')||'<p class="note">먼저 위에서 함께 가는 사람을 저장해 주세요.</p>';
   $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무가 낸 돈(회비 + 개인 결제) − 총무 몫 − 이미 돌려받은 돈${C.per[B].got?' − 직접 이체받은 '+won(C.per[B].got):''}. 아직 안 쓴 회비도 들어 있어요.</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
@@ -1060,7 +1077,7 @@ $('form').addEventListener('submit',ev=>{
   }else if(type==='ex'){
     const d={...base,id:editing?.id,where:$('eWhere').value.trim(),jpy:+$('xJpy').value,krw:+$('xKrw').value,src:$('xSrc').value};
     if(!(d.jpy>0&&d.krw>0))return toast('엔화와 원화를 모두 적어 주세요');
-    const s=stamp(d);queue({op:'set',id:s.id,data:s});
+    const s=stamp(d),isNew=!editing;queue({op:'set',id:s.id,data:s});if(isNew)setTimeout(fxTell,0,s.id);
   }else{
     const who=noWho()?['']:picked('mWho'),amt=+$('mAmt').value;
     if(!who.length)return toast('사람을 한 명 이상 골라 주세요');
@@ -1112,6 +1129,76 @@ $('selDel').addEventListener('click',()=>{const b=$('selDel');if(!sel?.size)retu
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.f;render()}});
 $('oweBox').addEventListener('click',e=>{if(e.target.id!=='payBack')return;const C=calc(entries()),B=boss();
   openSheet(null,{type:'mv',dir:'out',pocket:'acct',purpose:'총무 개인돈 돌려받기',who:B,amt:Math.round(C.per[B].bal)})});
+/* ---------- 엔화 차트 ----------
+   중앙은행 환율을 모아 주는 무료 서비스(frankfurter.dev)에서 받는다. 보내는 것은 '엔→원, 기간'뿐이고 여행 정보는 보내지 않는다.
+   받은 값은 휴대폰에 보관해서 인터넷이 없어도 보인다. fx.d = [[날짜, 100엔당 원], …] */
+let fx=store.get('tw.fx',null),fxC=null,fxBusy=null,fxNew=null;
+const fxSet=store.get('tw.fxset',{y:1,on:true}),FXP=[[.25,'3개월'],[1,'1년'],[2,'2년'],[3,'3년'],[5,'5년'],[10,'10년']],DAY=864e5;
+const fxName=()=>FXP.find(p=>p[0]===fxSet.y)?.[1]||'1년',won1=n=>'₩'+n.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fxSave=()=>{store.set('tw.fxset',fxSet);render()};
+// now=true: 환전을 막 적었을 때. 3시간을 기다리지 않고 새로 받는다
+function loadFx(now){return fxBusy||(fx&&Date.now()-fx.at<(now?6e4:3*36e5)?Promise.resolve():fxBusy=getFx().finally(()=>{fxBusy=null}))}
+async function getFx(){
+  const iso=t=>new Date(t).toISOString().slice(0,10),get=async from=>{const r=await fetch(`https://api.frankfurter.dev/v1/${from}..?base=JPY&symbols=KRW`,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw 0;
+    return Object.entries((await r.json()).rates||{}).map(([d,v])=>[d,Math.round(v.KRW*1e4)/100]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&x[1]>0)};
+  try{const now=Date.now(),L=fx?.d?.length?[fx.d,await get(iso(Date.parse(fx.d.at(-1)[0])-7*DAY))]:await Promise.all([get(iso(now-3660*DAY)),get(iso(now-366*DAY))]);
+    const m=new Map(L.flat()),d=[...m].sort((a,b)=>a[0]<b[0]?-1:1).filter(x=>x[0]>=iso(now-3665*DAY));
+    if(d.length>20){fx={at:now,d};store.set('tw.fx',fx);render()}}catch{}}
+// 환전 기록을 새로 적으면 환율을 받아 와서 이번 환전 결과를 바로 보여 준다
+async function fxTell(id){await loadFx(true);const v=fxView(fxC);if(!v||!v.X.some(x=>x.e.id===id)||document.querySelector('.sheet.on,.full.on'))return;fxNew=id;fxOpen()}
+// 고른 기간의 최고·최저·평균과, 그 사이에서 환율 r이 어디쯤인지 (100점 = 가장 쌌을 때)
+function fxView(C){
+  if(!fx?.d?.length)return null;
+  const end=Math.max(Date.now(),Date.parse(fx.d.at(-1)[0])),s=new Date(end);s.setMonth(s.getMonth()-fxSet.y*12);const from=+s;
+  const P=fx.d.map(([d,v])=>({d,v,t:Date.parse(d)})).filter(p=>p.t>=from);if(P.length<5)return null;
+  const hi=P.reduce((a,p)=>p.v>a.v?p:a),lo=P.reduce((a,p)=>p.v<a.v?p:a),avg=P.reduce((a,p)=>a+p.v,0)/P.length;
+  const score=r=>Math.round(Math.min(1,Math.max(0,(hi.v-r)/((hi.v-lo.v)||1)))*100);
+  const X=C.ex.filter(e=>e.jpy>0&&e.krw>0).map(e=>({e,r:e.krw/e.jpy*100,t:Math.min(end,Date.parse(e.date)||end)})),jpy=X.reduce((a,x)=>a+ +x.e.jpy,0),krw=X.reduce((a,x)=>a+ +x.e.krw,0);
+  return {P,hi,lo,avg,score,X,jpy,krw,mine:jpy?krw/jpy*100:0,now:P.at(-1),from:P[0].t,end}}
+const fxWord=s=>s>=80?'아주 싼 편':s>=60?'싼 편':s>=40?'중간쯤':s>=20?'비싼 편':'아주 비싼 편';
+function fxGeo(v,w,h,px,py){
+  const X=v.X.filter(x=>x.t>=v.from),vs=[v.hi.v,v.lo.v,...X.map(x=>x.r)],a=Math.min(...vs),b=Math.max(...vs)-a||1;
+  const x=t=>px+(t-v.from)/((v.end-v.from)||1)*(w-2*px),y=r=>h-py-(r-a)/b*(h-2*py),n=Math.max(1,Math.floor(v.P.length/(w/1.5)));
+  const L=v.P.filter((p,i)=>i%n===0||p===v.hi||p===v.lo||p===v.now).map(p=>x(p.t).toFixed(1)+' '+y(p.v).toFixed(1));
+  return {x,y,X,line:'M'+L.join('L'),area:`M${x(v.from).toFixed(1)} ${h}L${L.join('L')}L${x(v.now.t).toFixed(1)} ${h}Z`}}
+function renderFx(C){
+  fxC=C;const v=fxView(C),b=$('fxMini'),on=!!v&&fxSet.on!==false;$('fxOpt').hidden=!v;$('fxShow').checked=fxSet.on!==false;
+  b.hidden=!on;document.querySelector('.wallet').classList.toggle('fx',on);
+  if(on){const g=fxGeo(v,210,44,6,6),s=v.score(v.mine||v.now.v);
+    b.innerHTML=`<svg viewBox="0 0 210 44" aria-hidden="true"><path class="fx-a" d="${g.area}"/><path class="fx-l" d="${g.line}"/><circle class="fx-n" cx="${g.x(v.now.t)}" cy="${g.y(v.now.v)}" r="3.5"/>${g.X.map(x=>`<circle class="fx-m" cx="${g.x(x.t)}" cy="${g.y(x.r)}" r="5.5"/>`).join('')}</svg>`
+      +(v.mine?`${fxName()} 환전 점수 <b class="num">${s}점</b> ›`:`엔화 <b class="num">${won1(v.now.v)}</b> · ${fxWord(s)} ›`);
+    b.setAttribute('aria-label','엔화 환율 차트 자세히 보기')}
+  if($('fxSheet').classList.contains('on'))fxDetail(v)}
+function fxDetail(v){
+  if(!v)return;const N=fxName(),one=fxNew&&v.X.find(x=>x.e.id===fxNew),m=one?one.r:v.mine,jpy=one?+one.e.jpy:v.jpy,krw=one?+one.e.krw:v.krw,ref=d=>fx.d.findLast?.(p=>p[0]<=(d||''))?.[1],s=v.score(m||v.now.v),W=340,H=190,g=fxGeo(v,W,H,8,26),dt=d=>d.slice(2).replace(/-/g,'.'),save=(v.avg*jpy/100)-krw,top=(v.hi.v*jpy/100)-krw,pos=r=>100-v.score(r);
+  const lab=(p,t,up)=>{const x=g.x(p.t);return `<text x="${Math.min(W-2,Math.max(2,x))}" y="${g.y(p.v)+(up?-9:18)}" text-anchor="${x<60?'start':x>W-60?'end':'middle'}">${t} ${p.v.toFixed(1)}</text>`};
+  $('fxBody').innerHTML=(m?`<p class="fx-h">${one?'이번 환전은 ':''}${N} 평균보다 ${Math.round(save)?`<em class="num ${save<0?'bad':''}">${won(Math.abs(save))}</em> ${save<0?'비싸게':'싸게'}`:'거의 똑같이'} 바꿨어요</p>
+    <p class="note">환전 점수 <b>${s}점</b> · 100점은 ${N} 동안 가장 쌀 때, 0점은 가장 비쌀 때예요.${top>0?` 가장 비쌀 때보다는 ${won(top)} 아꼈어요.`:''}</p>`
+    :`<p class="fx-h">지금 엔화는 ${N} 중 ${fxWord(s)}이에요</p><p class="note">환전을 기록하면 내가 얼마나 싸게 바꿨는지 점수로 알려줘요.</p>`)
+   +`<div class="fx-p"><i class="now" style="left:${pos(v.now.v)}%"></i>${m?`<i style="left:${pos(m)}%"></i>`:''}<span style="left:${pos(m||v.now.v)}%;--x:${pos(m||v.now.v)}">${m?'내 환전':'최근 환율'} ${won1(m||v.now.v)}</span></div>
+    <div class="fx-e num"><span>가장 쌀 때 ${won1(v.lo.v)}</span><span>가장 비쌀 때 ${won1(v.hi.v)}</span></div>
+    <div class="seg" id="fxSeg">${FXP.map(([y,n])=>`<button type="button" data-y="${y}" aria-pressed="${y===fxSet.y}">${n}</button>`).join('')}</div>
+    <div class="fxc num" id="fxChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${N} 엔화 환율 차트. 최저 ${v.lo.v.toFixed(1)}원, 최고 ${v.hi.v.toFixed(1)}원"><line x1="8" x2="${W-8}" y1="${g.y(v.avg)}" y2="${g.y(v.avg)}" stroke-dasharray="4 4"/><path class="fx-a" d="${g.area}"/><path class="fx-l" d="${g.line}"/>
+      ${lab(v.hi,'최고',1)}${lab(v.lo,'최저')}<circle class="fx-n" cx="${g.x(v.now.t)}" cy="${g.y(v.now.v)}" r="4"/>${g.X.map(x=>`<circle class="fx-m" cx="${g.x(x.t)}" cy="${g.y(x.r)}" r="6.5"/>`).join('')}<line class="cur" id="fxCur" y1="20" y2="${H}" visibility="hidden"/></svg><div class="fx-t" id="fxTip" hidden></div></div>
+    <div class="fx-e num"><span>${dt(v.P[0].d)}</span><span>${dt(v.now.d)}</span></div>
+    <div class="fx-g"><span><i class="l"></i>엔화 환율</span>${g.X.length?'<span><i></i>내가 바꾼 날</span>':''}<span>점선은 평균</span><span>차트를 문지르면 그날 환율이 나와요</span></div>
+    ${v.X.length>g.X.length?`<p class="note">${N}보다 오래된 환전 ${v.X.length-g.X.length}건은 차트에 안 보여요. 기간을 늘려 보세요.</p>`:''}
+    ${v.X.length?`<h4>내 환전 ${v.X.length}건</h4>${v.X.map(x=>`<div class="fx-r"><span>${esc(md(x.e.date))} ${esc(x.e.where||'환전')}</span><b class="num">${won1(x.r)}</b><small class="num"><span class="yen">${yen(x.e.jpy)}</span> · ${won(x.e.krw)}${ref(x.e.date)?` · 그날 기준 ${won1(ref(x.e.date))}`:''}</small><small>${v.score(x.r)}점</small></div>`).join('')}`:''}
+    <h4>${N} 환율 (100엔)</h4>${[['최근 환율',v.now.v,v.now.d],['평균',v.avg,''],['가장 비쌀 때',v.hi.v,v.hi.d],['가장 쌀 때',v.lo.v,v.lo.d]].map(([a,b,d])=>`<div class="fx-r"><span>${a} <small>${d?dt(d):''}</small></span><b class="num">${won1(b)}</b></div>`).join('')}
+    <label class="fx-o"><input type="checkbox" id="fxShow2"${fxSet.on!==false?' checked':''}>첫 화면에 차트 보기</label>
+    <p class="note">중앙은행 기준 환율이고, 평일에 하루 한 번 바뀌어요. 내 환전에는 은행 수수료가 들어 있어서 같은 날 환율보다 조금 비싼 게 보통이에요. 과거 기록일 뿐, 앞으로 오를지 내릴지는 알 수 없어요. (자료: frankfurter.dev)</p>`;
+  const box=$('fxChart'),move=e=>{const r=box.getBoundingClientRect(),t=v.from+((e.clientX-r.left)/r.width*W-8)/(W-16)*(v.end-v.from),p=v.P.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a),x=g.x(p.t);
+    $('fxCur').setAttribute('x1',x);$('fxCur').setAttribute('x2',x);$('fxCur').setAttribute('visibility','visible');const T=$('fxTip');T.hidden=false;T.textContent=dt(p.d)+' · '+won1(p.v);const w=T.offsetWidth/2;T.style.left=Math.min(r.width-w,Math.max(w,x/W*r.width))+'px'};
+  box.onpointerdown=box.onpointermove=move;box.onpointerleave=box.onpointercancel=()=>{$('fxTip').hidden=true;$('fxCur').setAttribute('visibility','hidden')}}
+function fxOpen(){$('fxSheet').classList.add('on');fxDetail(fxView(fxC));$('fxSheet').firstElementChild.scrollTop=0}
+$('fxMini').addEventListener('click',fxOpen);
+const fxShut=()=>{$('fxSheet').classList.remove('on');fxNew=null};
+$('fxClose').addEventListener('click',fxShut);$('fxSheet').addEventListener('click',e=>{if(e.target.id==='fxSheet')fxShut();const b=e.target.closest('[data-y]');if(b){fxSet.y=+b.dataset.y;fxSave()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')fxShut()});
+$('fxSheet').addEventListener('change',e=>{if(e.target.id==='fxShow2'){fxSet.on=e.target.checked;fxSave();toast(fxSet.on?'첫 화면에 차트를 보여 줄게요':'차트를 숨겼어요. 설정에서 다시 켤 수 있어요')}});
+$('fxShow').addEventListener('change',e=>{fxSet.on=e.target.checked;fxSave()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadFx()});
+
 /* ---------- 새 화면으로 바꾸기 ----------
    홈 화면 앱은 껐다 켜도 옛 화면이 메모리에 남아 있을 때가 많다. 앱으로 돌아올 때마다 서버의 화면과 비교해
    다르면 새로 연다. 적는 중이면 끊지 않고 알림만 띄운다. 안 올라간 기록은 휴대폰에 보관돼 있어 안전하다. */
@@ -1373,7 +1460,7 @@ function connect(){
   // 서버에서 온 목록만 믿는다. 오프라인일 때는 마지막 저장본과 전송 대기 기록을 보여 준다
   db.watchAll('entries',(list,cached)=>{online=!cached;if(!cached){remote=Object.fromEntries(list.map(e=>[e.id,e]));store.set(K('entries'),remote)}render();flush()},lost);
 }
-render();connect();
+render();connect();loadFx();
 }
 </script>
 </body>
