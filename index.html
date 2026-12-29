@@ -145,7 +145,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .sc-s{padding:12px 20px;border-bottom:1px solid var(--line)}
 .sc-s h4{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--mute)}
 .sc-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:14.5px;font-variant-numeric:tabular-nums}
-.sc-r>span:first-child{min-width:0;overflow-wrap:anywhere}
+.sc-r>span:first-child{min-width:0;overflow-wrap:anywhere}.sc-r>.num{flex:none;white-space:nowrap}
 .sc-r .d{color:var(--mute);font-size:13px;margin-right:6px}.sc-r .w{color:var(--mute);font-size:12.5px;margin-left:4px}
 .sc-r.sub{font-size:14px;color:var(--mute);padding-left:10px}
 .sc-r.t{border-top:1.5px solid var(--ink);margin-top:8px;padding-top:10px;font-weight:800;font-size:16px}
@@ -370,6 +370,7 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
     <div class="btns"><button class="btn p" id="shareBtn" type="button">여행 링크 복사</button><button class="btn owner" id="relock" type="button">이 휴대폰 잠그기</button></div>
     <div class="btns"><button class="btn" id="updBtn" type="button">최신 화면인지 확인하기</button></div>
     <div class="btns owner"><button class="btn" id="expBtn" type="button">기록 백업</button><button class="btn" id="impBtn" type="button">백업 가져오기</button><button class="btn" id="newTrip" type="button">새 여행</button></div>
+    <div id="tripsBox" hidden><h2>다른 여행 열기</h2><div class="who" id="trips"></div></div>
     <input id="impFile" type="file" accept=".json,application/json" hidden>
     <p class="note">누가 적으면 같은 링크를 연 모두에게 바로 보여요. 인터넷이 끊겨도 마지막으로 본 내용은 그대로 보이고, 새로 적은 기록은 휴대폰에 보관했다가 연결되면 자동으로 올라갑니다.</p>
   </section>
@@ -378,7 +379,7 @@ label[hidden],.checks[hidden],.checks label[hidden]{display:none}.checks input{w
 <div class="selbar" id="selbar"><span id="selCount">0건 선택</span><button class="btn" id="selAll" type="button">모두</button><button class="btn" id="selCancel" type="button">취소</button><button class="btn p" id="selDel" type="button">삭제</button></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-  <form class="panel" id="form">
+  <form class="panel" id="form" novalidate>
     <h3><span id="sheetTitle">새 기록</span><button type="button" class="x" id="closeBtn" aria-label="닫기">×</button></h3>
     <div class="seg" id="typeSeg">
       <button type="button" data-t="exp" aria-pressed="true">지출</button>
@@ -494,6 +495,9 @@ const FUND='공금';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(n<0?'−':'')+'₩'+Math.abs(Math.round(n||0)).toLocaleString('ko-KR');
+// 설정 칸에 앱이 채워 둔 값. 이것과 달라진 칸만 사람이 고친 것으로 본다
+let filled=null;const SETUP=['fTrip','fMembers','fRate','fOpen','fStart','fEnd','fBudget'];
+const setupNow=()=>Object.fromEntries(SETUP.map(i=>[i,$(i).value])),setupTyped=()=>!!filled&&SETUP.some(i=>$(i).value!==filled[i]);
 const openRows=new Set();
 const yenH=n=>`<span class="yen">${yen(n)}</span>`; // 화면에서 엔화는 파란색, 원화는 검은색
 const yen=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n||0)).toLocaleString('ko-KR');
@@ -521,6 +525,8 @@ const boss=()=>members()[0];
 // 개인 → 총무 직접 이체는 'tx'로 저장한다. 이 종류를 모르는 옛 화면이 공금에서 나간 돈으로 잘못 세지 않게 하려는 것
 const norm=e=>e.type==='dep'?{...e,type:'mv',dir:'in',pocket:'acct',purpose:'회비'}:e.type==='tx'?{...e,type:'mv',dir:'boss',pocket:'boss'}:e;
 
+const raw=()=>{const m={...remote};
+  for(const p of pending){if(p.c)continue;if(p.op==='set')m[p.id]=p.data;else delete m[p.id]}return Object.values(m)};
 function entries(){
   const m={...remote};
   for(const p of pending){if(p.c)continue;if(p.op==='set')m[p.id]={...p.data,_wait:1};else delete m[p.id]}
@@ -640,9 +646,9 @@ function render(){
   renderBudget(E,C);renderPlans();renderPlaces();
   $('quickBox').inert=!!sel;$('quick').innerHTML=QUICK.map((q,i)=>`<button type="button" data-q="${i}"><span>${q[0]}</span>${q[1]}</button>`).join('');
   $('meChips').innerHTML=(trip.members||[]).map(n=>`<button class="chip" type="button" data-me="${esc(n)}" aria-pressed="${n===me()}">${esc(n)}</button>`).join('')||'<p class="note">먼저 위에서 함께 가는 사람을 저장해 주세요.</p>';
-  $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무 개인 돈으로 낸 것 − 총무 몫 − 이미 돌려받은 돈${C.per[B].got?' − 직접 이체받은 '+won(C.per[B].got):''}</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
+  $('oweBox').innerHTML=bb>0.5?`<div class="owe"><p><span class="note">${esc(B)}(총무)에게 돌려줄 돈</span><b class="num">${won(bb)}</b><span class="note">총무가 낸 돈(회비 + 개인 결제) − 총무 몫 − 이미 돌려받은 돈${C.per[B].got?' − 직접 이체받은 '+won(C.per[B].got):''}. 아직 안 쓴 회비도 들어 있어요.</span></p><button class="btn p owner" id="payBack" type="button">통장에서 돌려받기</button></div>`:'';
   const tx=C.M.some(n=>C.per[n].sent||C.per[n].got);$('thTx').hidden=!tx;
-  $('settleBody').innerHTML=C.M.map(n=>{const p=C.per[n];const o=openRows.has(n);return `<tr data-n="${esc(n)}" class="${o?'open':''}"><td><button type="button" class="fold" aria-expanded="${o}"><b>${esc(n)}</b>${n===B?' <span class="tag">총무</span>':''}</button></td><td class="num">${won(p.base)}</td><td class="num">${won(p.extra)}</td><td class="num">${won(p.own)}</td><td class="num">${won(p.recv)}</td><td class="num"${tx?'':' hidden'}>${tx?(p.sent-p.got>0?'+':'')+won(p.sent-p.got):''}</td><td class="num">${won(p.share)}</td><td class="num ${p.bal>=0?'pos':'neg'}"><b>${p.bal>=0?'+':'−'}${won(Math.abs(p.bal))}</b></td></tr>`}).join('');
+  $('settleBody').innerHTML=C.M.map(n=>{const p=C.per[n];const o=openRows.has(n);return `<tr data-n="${esc(n)}" class="${o?'open':''}"><td><button type="button" class="fold" aria-expanded="${o}"><b>${esc(n)}</b>${n===B?' <span class="tag">총무</span>':''}</button></td><td class="num">${won(p.base)}</td><td class="num">${won(p.extra)}</td><td class="num">${won(p.own)}</td><td class="num">${won(p.recv)}</td><td class="num"${tx?'':' hidden'}>${tx?(p.sent-p.got>0?'+':'')+won(p.sent-p.got):''}</td><td class="num">${won(p.share)}</td><td class="num ${Math.round(p.bal)>=0?'pos':'neg'}"><b>${Math.round(p.bal)>=0?'+':'−'}${won(Math.abs(p.bal))}</b></td></tr>`}).join('');
   $('burden').innerHTML=feeAll(C);
   if(!C.M.includes(person))person=C.M[0];
   if(slipWho!==ALL&&!C.M.includes(slipWho))slipWho=ALL;
@@ -666,8 +672,9 @@ function render(){
   $('methods').innerHTML=[['현금',C.meth.cash,''],['카드',C.meth.card,'s']].map(([k,v,c])=>`<div class="bar"><div><span>${k}</span><span class="num">${won(v)}</span></div><i class="${c}" style="width:${v/mm*100}%"></i></div>`).join('');
   $('exList').innerHTML=C.ex.length?`<table><thead><tr><th>날짜·장소</th><th>엔</th><th>원</th><th>100엔</th></tr></thead><tbody>${C.ex.map(e=>`<tr><td>${esc((e.date||'').slice(5))} ${esc(e.where||'')}${e.src&&e.src!==FUND?' ('+esc(e.src)+')':''}</td><td class="num yen">${yen(e.jpy)}</td><td class="num">${won(e.krw)}</td><td class="num">${e.jpy?(e.krw/e.jpy*100).toFixed(1):'–'}</td></tr>`).join('')}<tr><td><b>합계·평균</b></td><td class="num"><b class="yen">${yen(C.xj)}</b></td><td class="num"><b>${won(C.xk)}</b></td><td class="num"><b>${C.xj?(C.cashRate*100).toFixed(1):'–'}</b></td></tr></tbody></table>`:'<p class="note">ATM 출금이나 환전을 적으면 실제 환율이 계산돼요.</p>';
 
-  if(!document.activeElement?.closest?.('#setupForm')){$('fTrip').value=trip.name||'';$('fMembers').value=(trip.members||[]).join(', ');$('fRate').value=trip.rate||'';$('fOpen').value=trip.openAcct||'';$('fStart').value=trip.start||'';$('fEnd').value=trip.end||'';$('fBudget').value=trip.budget||''}
-  document.body.classList.toggle('ro',readOnly);$('lockBtn').hidden=!readOnly||!db;
+  if(!document.activeElement?.closest?.('#setupForm')&&!setupTyped()){$('fTrip').value=trip.name||'';$('fMembers').value=(trip.members||[]).join(', ');$('fRate').value=trip.rate||'';$('fOpen').value=trip.openAcct||'';$('fStart').value=trip.start||'';$('fEnd').value=trip.end||'';$('fBudget').value=trip.budget||'';filled=setupNow()}
+  $('setupForm').inert=readOnly;
+  tripList();document.body.classList.toggle('ro',readOnly);$('lockBtn').hidden=!readOnly||!db;
 }
 
 /* ---------- 하루 예산 ---------- */
@@ -1001,14 +1008,14 @@ function setDir(d,keepPurpose){dir=d;document.querySelectorAll('#dirSeg button')
   if(!keepPurpose)opts('mPurpose',PURPOSE[d],PURPOSE[d][0]);
   $('mPocketBox').hidden=d==='boss';document.querySelectorAll('#mWho label').forEach(l=>{const i=l.firstChild,x=d==='boss'&&i.value===(editing?.to||boss());l.hidden=x;if(x)i.checked=false});
   $('mWhoL').textContent=d==='out'?'받는 사람 (여러 명 가능)':d==='boss'?`${editing?.to||boss()}(총무) 계좌로 보낸 사람 (여러 명 가능)`:'넣는 사람 (여러 명 가능)';mHint()}
-function payerHint(){const p=$('ePayer').value;$('payerHint').textContent=p===FUND?(method==='cash'?'공금 현금(엔)에서 빠져요.':'모임통장에서 빠져요.'):`${p}가 받을 돈에 쌓여요. 나중에 정산 탭에서 통장으로 돌려받기를 적으면 돼요.`}
+function payerHint(){const p=$('ePayer').value;$('payerHint').textContent=p===FUND?(method==='cash'&&$('eCur').value!=='KRW'?'공금 현금(엔)에서 빠져요.':'모임통장에서 빠져요.'):`${p}가 받을 돈에 쌓여요. 나중에 정산 탭에서 통장으로 돌려받기를 적으면 돼요.`}
 // 낸 사람이 없는 돈: '통장 이자'는 늘, '사람 → 공금'의 '기타'는 아무도 안 골랐을 때
 const isInterest=()=>dir==='in'&&$('mPurpose').value==='통장 이자';
 const noWho=()=>isInterest()||(dir==='in'&&$('mPurpose').value==='기타'&&!picked('mWho').length);
 function mHint(){const int=isInterest();if(int)$('mPocket').value='acct';$('mPocketBox').hidden=dir==='boss'||int;$('mWhoL').hidden=$('mWho').hidden=int;
   if(noWho()){const a=+$('mAmt').value,c=$('mPocket').value==='cash',n=members().length;$('mAmtL').textContent='금액'+(c?' (엔)':' (원)');
     $('mHint').textContent=(int?'':'사람을 안 고르면 모두의 돈으로 들어가요. ')+(a?`${c?'공금 현금':'모임통장'}에 ${c?yen(a):won(a)}이 들어오고, ${n}명이 똑같이 ${c?yen(a/n):won(a/n)}씩 낸 것으로 계산돼요.`:'들어온 금액을 적으면 모두에게 똑같이 나눠서 계산돼요.');return}
-  const k=picked('mWho').length,a=+$('mAmt').value,c=$('mPocket').value==='cash';$('mAmtL').textContent=(k>1?'1인당 금액':'금액')+(dir==='boss'?' (원)':'');
+  const k=picked('mWho').length,a=+$('mAmt').value,c=$('mPocket').value==='cash';$('mAmtL').textContent=(k>1?'1인당 금액':'금액')+(c&&dir!=='boss'?' (엔)':' (원)');
   if(dir==='boss'){$('mHint').textContent=(k&&a?`${k}명 × ${won(a)} = ${won(a*k)}. `:'')+'모임통장과 공금 현금은 그대로예요. 보낸 사람이 낼 돈과 총무가 받을 돈이 그만큼 줄어요.';return}
   $('mHint').textContent=k&&a?`${k}명 × ${c?yen(a):won(a)} = ${c?yen(a*k):won(a*k)} ${dir==='out'?'공금에서 나가요':'공금으로 들어와요'}`:dir==='out'?'나눠준 돈은 받은 사람이 쓴 돈으로 계산돼요.':'넣은 돈은 그 사람이 낸 돈으로 계산돼요.'}
 function splitHint(){
@@ -1019,7 +1026,7 @@ function splitHint(){
 function xRate(){const j=+$('xJpy').value,k=+$('xKrw').value;$('xRate').textContent=j&&k?`실제 환율: 100엔 = ₩${(k/j*100).toFixed(1)} (수수료 포함). 받은 엔화는 공금 현금으로 들어가요.`:'통장에서 빠져나간 금액을 적으면 수수료까지 들어간 실제 환율이 나와요. 받은 엔화는 공금 현금으로 들어가요.'}
 
 function openSheet(e,preset){
-  if(readOnly){askPw();return}
+  if(readOnly){askPw(()=>openSheet(e,preset));return}
   if(needMe(()=>openSheet(e,preset)))return;
   editing=e||null;const M=members();e=e||preset||{};
   $('sheetTitle').textContent=editing?'기록 고치기':'새 기록';$('delBtn').hidden=!editing;
@@ -1030,13 +1037,16 @@ function openSheet(e,preset){
   $('eWhere').value=e.where||'';$('xJpy').value=e.type==='ex'?e.jpy:'';$('xKrw').value=e.type==='ex'?e.krw:'';
   $('mPocket').value=e.pocket==='acct'?'acct':'cash';$('mAmt').value=e.type==='mv'?e.amt:'';$('eMemo').value=e.memo||'';
   setType(e.type||'exp');setMethod(e.method||'cash');setDir(e.dir||'out');if(e.purpose)opts('mPurpose',[...new Set([...PURPOSE[e.dir||'out'],e.purpose])],e.purpose);xRate();mHint();splitHint();
-  $('sheet').classList.add('on');
+  noSure();opened=formNow();$('sheet').classList.add('on');
 }
+let opened='',sureT;const noSure=()=>{clearTimeout(sureT);$('delBtn').dataset.sure='';$('delBtn').textContent='삭제'};
+const formNow=()=>type+method+dir+[...$('form').querySelectorAll('input,select,textarea')].map(x=>x.type==='checkbox'?x.checked:x.value).join('|');
 const closeSheet=()=>{$('sheet').classList.remove('on');editing=null};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 $('form').addEventListener('submit',ev=>{
   ev.preventDefault();
+  if(editing&&!entries().some(e=>e.id===editing.id)&&!confirm('다른 휴대폰에서 지운 기록이에요. 그래도 다시 저장할까요?')){closeSheet();return}
   const base={type,date:$('eDate').value||today(),memo:$('eMemo').value.trim()};
   const stamp=d=>{const s={...d,id:d.id||newId(),at:editing?.at||Date.now()},w=me();
     if(!editing){if(w)s.by=w}else{if(editing.by)s.by=editing.by;const x=w&&w!==editing.by?w:w?'':editing.ed;if(x)s.ed=x}
@@ -1044,42 +1054,43 @@ $('form').addEventListener('submit',ev=>{
   if(type==='exp'){
     const d={...base,id:editing?.id,title:$('eTitle').value.trim(),cat:$('eCat').value,method,amt:+$('eAmt').value,cur:$('eCur').value,payer:$('ePayer').value,split:picked('eSplit')};
     if(method==='card'&&+$('eKrw').value)d.krw=+$('eKrw').value;
-    if(!d.amt)return toast('금액을 적어 주세요');
+    if(!(d.amt>0))return toast('금액을 0보다 크게 적어 주세요');if(d.krw<0)return toast('카드 청구 원화를 다시 확인해 주세요');
     if(!d.split.length)return toast('누구 몫인지 한 명 이상 골라 주세요');
     const s=stamp(d);queue({op:'set',id:s.id,data:s});
   }else if(type==='ex'){
     const d={...base,id:editing?.id,where:$('eWhere').value.trim(),jpy:+$('xJpy').value,krw:+$('xKrw').value,src:$('xSrc').value};
-    if(!d.jpy||!d.krw)return toast('엔화와 원화를 모두 적어 주세요');
+    if(!(d.jpy>0&&d.krw>0))return toast('엔화와 원화를 모두 적어 주세요');
     const s=stamp(d);queue({op:'set',id:s.id,data:s});
   }else{
     const who=noWho()?['']:picked('mWho'),amt=+$('mAmt').value;
     if(!who.length)return toast('사람을 한 명 이상 골라 주세요');
-    if(!amt)return toast('금액을 적어 주세요');
+    if(!(amt>0))return toast('금액을 0보다 크게 적어 주세요');
     const common=dir==='boss'?{...base,type:'tx',to:editing?.to||boss(),purpose:$('mPurpose').value,amt}:{...base,dir,pocket:$('mPocket').value,purpose:$('mPurpose').value,amt};
     who.forEach((w,i)=>{const s=stamp({...common,who:w,id:i===0&&editing?editing.id:undefined});queue({op:'set',id:s.id,data:s})});  }
   closeSheet();toast('저장했어요');
 });
 $('delBtn').addEventListener('click',()=>{
   if(!editing)return;const b=$('delBtn');
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';setTimeout(()=>{b.dataset.sure='';b.textContent='삭제'},3000);return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';clearTimeout(sureT);sureT=setTimeout(noSure,3000);return}
   queue({op:'del',id:editing.id});b.dataset.sure='';b.textContent='삭제';closeSheet();toast('삭제했어요');
 });
 $('closeBtn').addEventListener('click',closeSheet);
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('sheet').addEventListener('click',e=>{if(e.target.id!=='sheet')return;if(formNow()!==opened)return toast('적던 내용이 있어요. 그만두려면 × 를 눌러 주세요');closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)});
 $('methodSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMethod(b.dataset.m)});
-$('dirSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDir(b.dataset.d)});
-$('ePayer').addEventListener('change',payerHint);
+$('dirSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===dir)return;if(!editing)$('mPocket').value=b.dataset.d==='in'?'acct':'cash';setDir(b.dataset.d)});
+['ePayer','eCur'].forEach(i=>$(i).addEventListener('change',payerHint));
 $('eSplit').addEventListener('change',splitHint);['eAmt','eCur'].forEach(i=>$(i).addEventListener('input',splitHint));
-$('splitAll').addEventListener('click',()=>{const all=$('splitAll').textContent==='모두',me=$('ePayer').value!==FUND?$('ePayer').value:boss();
-  document.querySelectorAll('#eSplit input').forEach(x=>x.checked=all||x.value===me);splitHint()});
+$('splitAll').addEventListener('click',()=>{const all=$('splitAll').textContent==='모두',one=$('ePayer').value!==FUND?$('ePayer').value:me()||boss();
+  document.querySelectorAll('#eSplit input').forEach(x=>x.checked=all||x.value===one);splitHint()});
 $('whoChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){person=b.dataset.p;render()}});
 ['mAmt','mPocket'].forEach(i=>$(i).addEventListener('input',mHint));['mWho','mPurpose'].forEach(i=>$(i).addEventListener('change',mHint));
 $('xJpy').addEventListener('input',xRate);$('xKrw').addEventListener('input',xRate);
 $('addBtn').addEventListener('click',()=>tab==='plan'?openPlan():tab==='place'?openPlace():openSheet());
 $('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const id=r.dataset.id;
   if(sel){sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)return endSel();resetDel();render();return}
+  if(readOnly)return toast('보기만 되는 휴대폰이에요. 고치려면 맨 위 🔒 적기를 눌러 주세요');
   const x=entries().find(v=>v.id===id);if(x)openSheet(x)});
 const resetDel=()=>{$('selDel').dataset.sure='';$('selDel').textContent='삭제'};
 const endSel=()=>{sel=null;resetDel();render()};
@@ -1127,7 +1138,7 @@ function startUpdates(){
 $('updBar').addEventListener('click',reloadNew);
 $('updBtn').addEventListener('click',async()=>{const r=await checkUpdate(false);toast(r===null?'인터넷이 연결되면 다시 눌러 주세요':r?'새 화면이 있어요. 위의 알림을 눌러 주세요':'지금 최신 화면이에요')});
 
-function go(v){if(sel)endSel();tab=v;
+function go(v){if(sel)endSel();if(v!=='setup'&&v!=='place')filled=null;tab=v;
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
   document.querySelector('.gear').setAttribute('aria-pressed',v==='setup'||v==='place');
   document.querySelector('.hero').hidden=v==='plan'||v==='place';['list','plan','place','settle','setup'].forEach(x=>$('v-'+x).hidden=x!==v);
@@ -1137,10 +1148,26 @@ $('placeBack').addEventListener('click',()=>go('setup'));
 
 $('setupForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
-  const t={...trip,start:$('fStart').value,end:$('fEnd').value,budget:+$('fBudget').value||0,name:$('fTrip').value.trim(),members:[...new Set($('fMembers').value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean))],rate:+$('fRate').value||930,openAcct:+$('fOpen').value||0};
+  // 내가 고친 칸만 바꾼다. 그사이 다른 휴대폰에서 바꾼 칸은 그대로 둔다
+  const v=setupNow(),was=filled||{},ch=i=>v[i]!==was[i],names=s=>[...new Set((s||'').split(/[,，、]/).map(x=>x.trim()).filter(Boolean))],t={...trip},old=trip.members||[];
+  if(ch('fStart'))t.start=v.fStart;if(ch('fEnd'))t.end=v.fEnd;if(ch('fBudget'))t.budget=+v.fBudget||0;if(ch('fTrip'))t.name=v.fTrip.trim();
+  if(ch('fRate')||!t.rate)t.rate=+v.fRate||930;if(ch('fOpen'))t.openAcct=+v.fOpen||0;
+  if(ch('fMembers')){const now=names(v.fMembers),seen=names(was.fMembers);t.members=[...now,...old.filter(n=>!seen.includes(n)&&!now.includes(n))]}
+  if(!t.members?.length)return toast('함께 가는 사람을 한 명 이상 적어 주세요');
   if(t.start&&t.end&&t.end<t.start)return toast('마지막 날이 첫날보다 빨라요');
   if(!db||!online)return toast('인터넷이 연결되면 다시 저장해 주세요');
-  try{await db.set('meta/trip',t);trip=t;store.set(K('trip'),t);render();toast('설정을 저장했어요')}catch{toast('저장하지 못했어요. 비밀번호를 다시 넣어 주세요')}
+  // 기록에 적힌 이름이 사라지면 정산이 틀어진다: 이름을 바꾼 것이면 기록도 함께 바꾸고, 뺀 것이면 막는다
+  const has=(e,n)=>[e.who,e.to,e.payer,e.src].includes(n)||(e.split||[]).includes(n),gone=old.filter(n=>!t.members.includes(n)),add=t.members.filter(n=>!old.includes(n)),E=raw(),used=gone.filter(n=>E.some(e=>has(e,n))),to={};
+  if(used.length){
+    if(gone.length!==add.length||gone.some(n=>!add.includes(t.members[old.indexOf(n)])))return alert(`${used.join(', ')} 이름이 적힌 기록이 ${E.filter(e=>used.some(n=>has(e,n))).length}건 있어서 뺄 수 없어요.\n\n이름만 바꾸려면, 원래 이름이 있던 자리에 새 이름을 적어 주세요.`);
+    gone.forEach(n=>to[n]=t.members[old.indexOf(n)]);
+    if(!confirm(gone.map(n=>`${n} → ${to[n]}`).join('\n')+'\n\n같은 사람의 이름을 바꾼 건가요? 확인을 누르면 지금까지의 기록도 새 이름으로 바뀌어요.'))return toast('저장하지 않았어요')}
+  try{await db.set('meta/trip',t);trip=t;store.set(K('trip'),t);filled=setupNow();
+    if(used.length){const f=n=>to[n]||n,fix=e=>{const d={...e};['who','to','payer','src','by','ed'].forEach(k=>{if(d[k])d[k]=f(d[k])});if(d.split)d.split=d.split.map(f);return d};
+      if(to[myName]){myName=to[myName];store.set(K('me'),myName)}
+      const L=E.map(e=>[e,fix(e)]).filter(([a,b])=>JSON.stringify(a)!==JSON.stringify(b)).map(([,d])=>({op:'set',id:d.id,data:d}));
+      pending=[...pending.filter(q=>!L.some(p=>p.id===q.id)),...L];store.set(K('pending'),pending);flush()}
+    render();toast('설정을 저장했어요')}catch{toast('저장하지 못했어요. 비밀번호를 다시 넣어 주세요')}
 });
 
 /* ---------- 카톡용 정산서 ---------- */
@@ -1184,7 +1211,7 @@ function allSlip(C){
 /* 스크린샷용 정산 카드 */
 const fmtNow=()=>{const d=new Date();return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 기준`};
 function vInfo(n,C){const b=C.per[n].bal,B=boss();
-  if(Math.abs(b)<500)return {cls:'',label:'정산할 돈',amt:'₩0',say:'주고받을 돈이 없어요'};
+  if(Math.abs(b)<500)return {cls:'',label:'정산할 돈'+(Math.round(b)?' (500원 미만은 생략)':''),amt:'₩0',say:'주고받을 돈이 없어요'};
   if(b<0)return {cls:'v-owe',label:n===B?'공금에 넣을 돈':`${B}에게 보낼 돈`,amt:won(-b),say:n===B?'공금에 넣기':`${B}에게 보내기`};
   return {cls:'v-get',label:'돌려받을 돈',amt:won(b),say:'돌려받기'}}
 const scRow=(l,v,c='')=>`<div class="sc-r ${c}"><span>${l}</span><span class="num">${v}</span></div>`;
@@ -1286,13 +1313,18 @@ $('shareBtn').addEventListener('click',()=>copyText(location.href,'여행 링크
 function newTrip(){
   if(!db)return toast('아직 연결되지 않았어요');
   if(readOnly)return askPw(newTrip);
+  if(tripId&&!confirm('비어 있는 새 여행을 만들까요?\n\n지금 여행은 지워지지 않아요. 이 휴대폰에서는 설정 맨 아래 ‘다른 여행 열기’로 돌아올 수 있어요.'))return;
   const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',b=new Uint32Array(24);crypto.getRandomValues(b);
   location.hash=[...b].map(x=>A[x%A.length]).join('');
 }
 $('newTrip').addEventListener('click',newTrip);$('startNew').addEventListener('click',newTrip);
 addEventListener('hashchange',()=>location.reload());
+// 이 휴대폰에서 연 여행들
+function tripList(){const L=store.get('tw.trips',{});if(tripId&&trip.members?.length&&L[tripId]!==(trip.name||'여행')){L[tripId]=trip.name||'여행';store.set('tw.trips',L)}
+  const o=Object.entries(L).filter(([i])=>i!==tripId&&idOk(i));$('tripsBox').hidden=!o.length;$('trips').innerHTML=o.map(([i,n])=>`<button class="chip" type="button" data-id="${esc(i)}">${esc(n)}</button>`).join('')}
+$('trips').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.hash=b.dataset.id});
 $('expBtn').addEventListener('click',()=>{
-  const bare=({_wait,...e})=>e,list=entries().map(bare),a=document.createElement('a');
+  const bare=({_wait,...e})=>e,list=raw(),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({trip,entries:list,plans:metas().map(bare)},null,1)],{type:'application/json'}));
   a.download='총무지갑-백업-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 $('impBtn').addEventListener('click',()=>$('impFile').click());
@@ -1305,6 +1337,8 @@ $('impFile').addEventListener('change',async()=>{
   if(!online)return toast('인터넷이 연결되면 다시 해 주세요');
   if(!confirm(`기록 ${d.entries.length}건${pl.length?`과 일정·장소 ${pl.length}개`:''}을 가져올까요? 여행 설정과 같은 기록은 백업 내용으로 바뀌어요.`))return;
   try{await db.set('meta/trip',d.trip)}catch{return toast('가져오지 못했어요. 비밀번호를 다시 넣어 주세요')}
+  // 예전 백업에는 '개인 → 총무'가 mv로 적혀 있다
+  d.entries=d.entries.map(e=>{if(e.type!=='mv'||e.dir!=='boss')return e;const {dir,pocket,...x}=e;return {...x,type:'tx'}});
   d.entries.forEach(e=>queue({op:'set',id:e.id,data:e}));pl.forEach(p=>queue({op:'set',c:'meta',id:p.id,data:p}));toast(d.entries.length+'건을 가져왔어요');
 });
 

@@ -6,7 +6,8 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addA
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('wallet-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const q=e.request,u=new URL(q.url);
-  if(q.method!=='GET'||(u.origin!==location.origin&&u.hostname!=='cdn.jsdelivr.net'))return;
+  // 새 화면이 있는지 묻는 요청은 저장본으로 대답하지 않는다
+  if(q.cache==='no-store'||q.method!=='GET'||(u.origin!==location.origin&&u.hostname!=='cdn.jsdelivr.net'))return;
   const key=q.mode==='navigate'?'./':q;
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
